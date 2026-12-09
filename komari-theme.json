@@ -1,0 +1,80 @@
+{
+  "name": {
+    "zh-CN": "Begonia 海棠",
+    "en": "Begonia"
+  },
+  "short": "Begonia",
+  "description": {
+    "zh-CN": "简洁、信息密度高的 Komari 主题：实时卡片/列表视图、分组筛选、节点详情历史图表，零外部依赖。",
+    "en": "A clean, dense Komari theme with live card/list views, group filters and detailed history charts. No external dependencies."
+  },
+  "version": "1.0.0",
+  "author": "begonia599",
+  "url": "https://github.com/begonia599/MyKomari",
+  "preview": "preview.png",
+  "configuration": {
+    "type": "managed",
+    "name": {
+      "zh-CN": "Begonia 主题设置",
+      "en": "Begonia Settings"
+    },
+    "data": [
+      { "type": "title", "name": "外观" },
+      {
+        "key": "accent",
+        "name": "强调色",
+        "type": "select",
+        "options": "海棠红,天青,松绿,琥珀,紫藤",
+        "default": "海棠红"
+      },
+      {
+        "key": "defaultView",
+        "name": "首页默认视图",
+        "type": "select",
+        "options": "卡片,列表",
+        "default": "卡片",
+        "help": "访客在页面上切换后会记住自己的选择"
+      },
+      {
+        "key": "backgroundImage",
+        "name": "背景图片 URL",
+        "type": "string",
+        "default": "",
+        "help": "留空则使用纯色背景"
+      },
+      { "type": "title", "name": "节点显示" },
+      {
+        "key": "offlinePosition",
+        "name": "离线节点位置",
+        "type": "select",
+        "options": "末尾,原位,开头",
+        "default": "末尾"
+      },
+      {
+        "key": "showBilling",
+        "name": "显示价格与到期时间",
+        "type": "switch",
+        "default": true
+      },
+      {
+        "key": "showTraffic",
+        "name": "显示累计流量与流量限额",
+        "type": "switch",
+        "default": true
+      },
+      {
+        "key": "showSummary",
+        "name": "显示顶部汇总统计",
+        "type": "switch",
+        "default": true
+      },
+      { "type": "title", "name": "页脚" },
+      {
+        "key": "footerHtml",
+        "name": "自定义页脚 HTML",
+        "type": "richtext",
+        "default": ""
+      }
+    ]
+  }
+}
