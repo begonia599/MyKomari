@@ -9,9 +9,9 @@ const Places = (() => {
     ['SJC', '圣何塞', 'America/Los_Angeles', 37.34, -121.89, 'US', '圣何塞', 'san jose', 'sjc', '硅谷', 'silicon valley'],
     ['SFO', '旧金山', 'America/Los_Angeles', 37.77, -122.42, 'US', '旧金山', 'san francisco', 'sfo'],
     ['SEA', '西雅图', 'America/Los_Angeles', 47.61, -122.33, 'US', '西雅图', 'seattle', 'sea'],
-    ['PHX', '凤凰城', 'America/Phoenix', 33.45, -112.07, 'US', '凤凰城', 'phoenix', 'phx'],
+    ['PHX', '凤凰城', 'America/Phoenix', 33.45, -112.07, 'US', '凤凰城', 'phoenix', 'phx', '亚利桑那', 'arizona'],
     ['LAS', '拉斯维加斯', 'America/Los_Angeles', 36.17, -115.14, 'US', '拉斯维加斯', 'las vegas', 'las'],
-    ['DFW', '达拉斯', 'America/Chicago', 32.78, -96.8, 'US', '达拉斯', 'dallas', 'dfw'],
+    ['DFW', '达拉斯', 'America/Chicago', 32.78, -96.8, 'US', '达拉斯', 'dallas', 'dfw', '德州', 'texas'],
     ['CHI', '芝加哥', 'America/Chicago', 41.88, -87.63, 'US', '芝加哥', 'chicago', 'chi', 'ord'],
     ['KCX', '堪萨斯城', 'America/Chicago', 39.1, -94.58, 'US', '堪萨斯', 'kansas'],
     ['NYC', '纽约', 'America/New_York', 40.71, -74.01, 'US', '纽约', 'new york', 'nyc', 'ny'],
@@ -51,7 +51,7 @@ const Places = (() => {
     ['BJS', '北京', 'Asia/Shanghai', 39.9, 116.4, 'CN', '北京', 'beijing', 'bjs', 'pek'],
     ['SZX', '深圳', 'Asia/Shanghai', 22.54, 114.06, 'CN', '深圳', 'shenzhen', 'szx'],
     ['CAN', '广州', 'Asia/Shanghai', 23.13, 113.26, 'CN', '广州', 'guangzhou', 'can'],
-    ['HGH', '杭州', 'Asia/Shanghai', 30.27, 120.16, 'CN', '杭州', 'hangzhou', 'hgh'],
+    ['HGH', '杭州', 'Asia/Shanghai', 30.27, 120.16, 'CN', '杭州', 'hangzhou', 'hgh', '西湖'],
     ['NKG', '南京', 'Asia/Shanghai', 32.06, 118.8, 'CN', '南京', 'nanjing'],
     ['CTU', '成都', 'Asia/Shanghai', 30.57, 104.07, 'CN', '成都', 'chengdu', 'ctu'],
     ['CKG', '重庆', 'Asia/Shanghai', 29.56, 106.55, 'CN', '重庆', 'chongqing'],
@@ -109,6 +109,10 @@ const Places = (() => {
     MA: 'Africa/Casablanca',
   };
 
+  // 只认出国家时，用该国的代表地标
+  const COUNTRY_LANDMARK = { FR: 'PAR', JP: 'TYO', DE: 'FRA', CA: 'YYZ', KR: 'SEL', CN: 'CN', HK: 'HKG', MO: 'MFM', TW: 'TPE', SG: 'SIN',
+    GB: 'LON', NL: 'AMS', AU: 'SYD', RU: 'MOW', AE: 'DXB', TR: 'IST', IN: 'BOM', US: 'US' };
+
   function match(name, cc) {
     const s = ` ${String(name || '').toLowerCase()} `;
     let best = null;
@@ -122,7 +126,11 @@ const Places = (() => {
       }
     }
     if (best) return best.c;
-    if (cc && COUNTRY_TZ[cc]) return { code: cc, city: null, tz: COUNTRY_TZ[cc], cc };
+    if (cc && COUNTRY_TZ[cc]) {
+      const lm = COUNTRY_LANDMARK[cc];
+      const ref = lm && CITIES.find((c) => c.code === lm);
+      return { code: cc, city: null, tz: COUNTRY_TZ[cc], cc, landmark: lm || null, lat: ref ? ref.lat : null, lon: ref ? ref.lon : null };
+    }
     return null;
   }
 

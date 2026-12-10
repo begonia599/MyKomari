@@ -104,7 +104,7 @@ const Ticket = (() => {
       <div class="tk" role="group" aria-label="${esc(node.name)} 的机票">
         <div class="tk-sc" data-k="scene">
           <div class="tk-stars">${stars(hash(node.id))}</div><div class="tk-sky"></div>
-          ${Landmarks.svg(place && place.city ? place.code : '_')}
+          ${Landmarks.svg(place ? (place.city ? place.code : place.landmark || '_') : '_')}
           <div class="tk-lbl">登机牌 · 目的地</div>
           <div class="tk-code serif">${esc(code)}</div>
           <div class="tk-city">${esc(cityLine)}</div>

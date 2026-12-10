@@ -190,6 +190,34 @@ const Landmarks = (() => {
     BOM: `<path class="f" d="M86,79 V34 H134 V79Z"/><path class="f" d="M84,34 H136 V28 H84Z"/>
       <path class="f" d="M86,28 V20 Q91,14 96,20 V28 M124,28 V20 Q129,14 134,20 V28"/>
       <path d="M100,79 V54 Q110,40 120,54 V79"/><path class="t" d="M90,40 h4 M126,40 h4"/>${water(77)}`,
+    // 杭州：雷峰塔 + 西湖
+    HGH: `<path class="f" d="M0,79 Q30,60 62,70 Q80,64 92,72 V79Z"/>
+      <path class="f" d="M104,79 V68 H136 V79Z"/>
+      ${[0, 1, 2, 3, 4].map((i) => { const y = 68 - i * 9, w = 28 - i * 3.4, x = 120 - w / 2; return `<path class="f" d="M${x - 4},${y} Q${x},${y - 2} ${x + 1},${y - 4} H${x + w - 1} Q${x + w},${y - 2} ${x + w + 4},${y}Z"/><rect class="f" x="${x + 2}" y="${y - 9}" width="${w - 4}" height="5"/>`; }).join('')}
+      <path class="f" d="M112,23 L120,12 L128,23Z"/><path d="M120,12 V5"/>
+      <path class="t" d="M4,76 q5,-2 10,0 t10,0 M40,77 q5,-2 10,0 t10,0 M142,77 q5,-2 10,0"/>`,
+    // 凤凰城：仙人掌 + 平顶山
+    PHX: `<circle cx="40" cy="24" r="8"/>
+      <path class="f" d="M0,79 V64 Q6,60 12,60 H44 Q50,60 54,66 L58,79Z"/>
+      <path class="f" d="M70,79 V52 Q76,48 82,52 L86,58 H104 L108,79Z"/>
+      <path class="f" d="M122,79 V34 Q126,29 130,34 V79Z"/>
+      <path class="f" d="M122,58 H114 Q110,58 110,54 V42 Q110,38 114,40 V52 H122Z"/>
+      <path class="f" d="M130,52 H138 Q142,52 142,48 V36 Q142,32 138,34 V46 H130Z"/>
+      <path class="t" d="M126,38 V76 M144,79 h10 M60,79 h8"/>`,
+    // 中国（只认出国家时）：长城
+    CN: `<path class="f" d="M0,79 L28,52 L48,62 L76,40 L104,60 L126,46 L160,66 V79Z"/>
+      <path d="M0,70 L28,52 L48,62 L76,40 L104,60 L126,46 L160,66"/>
+      <path class="t" d="M0,73 L28,55 L48,65 L76,43 L104,63 L126,49 L160,69"/>
+      <path class="f" d="M70,44 V32 H82 V44Z"/><path class="t" d="M70,32 v-3 h3 v3 M76,32 v-3 h3 v3 M74,44 V38 Q76,35 78,38 V44"/>
+      <path class="f" d="M120,50 V40 H132 V50Z"/><path class="t" d="M120,40 v-3 h3 v3 M126,40 v-3 h3 v3"/>
+      <path class="t" d="M8,64 v-2 M16,59 v-2 M36,56 v-2 M56,57 v-2 M90,51 v-2 M110,56 v-2 M144,57 v-2"/>`,
+    // 美国（只认出国家时）：自由女神
+    US: `<path class="f" d="M96,79 V66 H144 V79Z"/><path class="f" d="M104,66 V54 H136 V66Z"/>
+      <path class="f" d="M112,54 L114,30 Q120,26 126,30 L128,54Z"/>
+      <path class="f" d="M114,30 Q113,22 120,20 Q127,22 126,30Z"/>
+      <path class="t" d="M115,21 L111,15 M118,19 V12 M122,19 V12 M125,21 L129,15"/>
+      <path d="M126,34 L134,12"/><path class="f" d="M131,12 H137 L136,9 H132Z"/><path class="s" d="M134,9 Q131,5 134,2 Q137,5 134,9Z"/>
+      <path class="t" d="M116,40 Q120,44 124,40 M115,48 H125"/>${water(76)}`,
     // 默认：小城天际线 + 飞机
     _: `<path class="f" d="M0,79 Q40,62 80,72 Q120,60 160,70 V79Z"/>
       ${rects([[92, 56, 9], [103, 48, 8], [113, 54, 10], [125, 44, 8], [135, 58, 9]])}

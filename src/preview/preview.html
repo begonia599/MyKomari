@@ -118,6 +118,7 @@ footer.site a { color: inherit; }
 }
 /*__MAPCSS__*/
 /*__TICKETCSS__*/
+/*__DETAILCSS__*/
 .wm-mark .wm-dot { fill: var(--panel); }
 </style>
 </head>
@@ -135,6 +136,7 @@ footer.site a { color: inherit; }
     </div>
   </header>
 
+  <div id="home">
   <div class="hello">
     <h1 class="serif" id="greet">晚上好</h1>
     <div class="stats" id="stats"></div>
@@ -164,6 +166,9 @@ footer.site a { color: inherit; }
     <div class="ach" id="ach"></div>
   </section>
 
+  </div>
+  <div id="detail" hidden></div>
+
   <footer class="site">Powered by <a href="https://github.com/komari-monitor/komari" target="_blank" rel="noopener">Komari Monitor.</a> · 预览中的服务器均为演示数据</footer>
 </div>
 
@@ -182,51 +187,116 @@ footer.site a { color: inherit; }
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const GB = 1024 ** 3;
   const fmtB = (n) => { const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0; while (n >= 1024 && i < 4) { n /= 1024; i++; } return (i ? n.toFixed(n < 10 ? 1 : 0) : Math.round(n)) + ' ' + u[i]; };
-  const fmtUp = (s) => s >= 86400 ? Math.floor(s / 86400) + ' 天' : s >= 3600 ? Math.floor(s / 3600) + ' 小时' : Math.max(1, Math.floor(s / 60)) + ' 分钟';
 
+  // 演示数据：节点名取自你现在的探针，配置和数字是编的
+  // [名称, 地区, 系统, 架构, CPU, 核, 内存GB, 硬盘GB, 虚拟化]
   const BASE = [
-    ['洛杉矶 CN2 GIA', 'US', '北美', 'Debian 12', 2, 2, 40], ['圣何塞', 'US', '北美', 'Ubuntu 24.04', 4, 8, 80],
-    ['达拉斯', 'US', '北美', 'Debian 12', 1, 1, 20], ['纽约', 'US', '北美', 'Alpine 3.20', 1, 0.5, 10],
-    ['多伦多', 'CA', '北美', 'Debian 12', 2, 4, 50], ['东京 IIJ', 'JP', '亚太', 'Debian 12', 2, 4, 60],
-    ['大阪', 'JP', '亚太', 'Ubuntu 22.04', 1, 1, 25], ['香港 HKT', 'HK', '亚太', 'Debian 12', 2, 2, 30],
-    ['首尔', 'KR', '亚太', 'Debian 11', 1, 1, 20], ['悉尼', 'AU', '亚太', 'Ubuntu 24.04', 1, 2, 40],
-    ['上海', 'CN', '国内', 'Alibaba Cloud Linux 3', 2, 2, 40], ['巴黎', 'FR', '欧洲', 'Debian 12', 2, 4, 80],
-    ['法兰克福', 'DE', '欧洲', 'Debian 12', 4, 8, 160],
+    ['甲骨文法兰西', 'FR', 'Ubuntu 24.04 LTS', 'arm64', 'Neoverse-N1', 4, 24, 200, 'kvm'],
+    ['东京备份', 'JP', 'Debian 12', 'x86_64', 'AMD EPYC 7B13', 1, 1, 20, 'kvm'],
+    ['香港探针', 'HK', 'Debian 12', 'x86_64', 'Intel Xeon Platinum 8160', 1, 0.5, 10, 'kvm'],
+    ['begonia主服务器', 'US', 'Ubuntu 24.04 LTS', 'x86_64', 'AMD Ryzen 9 5950X', 4, 8, 160, 'kvm'],
+    ['德州家宽', 'US', 'Debian 12', 'x86_64', 'Intel N100', 4, 16, 500, ''],
+    ['墨尔本NAT', 'AU', 'Alpine Linux 3.20', 'x86_64', 'Intel Xeon E5-2680 v4', 1, 0.25, 3, 'lxc'],
+    ['加拿大NAT', 'CA', 'Alpine Linux 3.20', 'x86_64', 'Intel Xeon E5-2650 v2', 1, 0.5, 5, 'lxc'],
+    ['流量鸡', 'DE', 'Debian 12', 'x86_64', 'AMD EPYC 9634', 1, 1, 15, 'kvm'],
+    ['阿里云杭州', 'CN', 'Alibaba Cloud Linux 3', 'x86_64', 'Intel Xeon Platinum 8269CY', 2, 2, 40, 'kvm'],
+    ['甲骨文凤凰城', 'US', 'Ubuntu 26.04 LTS', 'arm64', 'Neoverse-N1', 4, 23.41, 193.66, 'kvm'],
+    ['首尔探针', 'KR', 'Debian 12', 'x86_64', 'AMD EPYC 7763', 1, 1, 20, 'kvm'],
+    ['甲骨文日本', 'JP', 'Ubuntu 24.04 LTS', 'arm64', 'Neoverse-N1', 4, 24, 200, 'kvm'],
+    ['洛杉矶zgo线路机', 'US', 'Debian 12', 'x86_64', 'AMD EPYC 7543', 2, 2, 40, 'kvm'],
   ];
-  const EXTRA = { SG: ['新加坡', '亚太'], TW: ['台北', '亚太'], MO: ['澳门', '亚太'], GB: ['伦敦', '欧洲'], NL: ['阿姆斯特丹', '欧洲'], BR: ['圣保罗', '南美'], ZA: ['约翰内斯堡', '非洲'], IN: ['孟买', '亚太'], AR: ['布宜诺斯艾利斯', '南美'], NZ: ['奥克兰', '亚太'], SE: ['斯德哥尔摩', '欧洲'], TR: ['伊斯坦布尔', '欧洲'], AE: ['迪拜', '亚太'], KP: ['平壤', '亚太'], IS: ['雷克雅未克', '欧洲'], EG: ['开罗', '非洲'], CL: ['圣地亚哥', '南美'] };
+  // [价格, 剩余天数（null 为长期）, 周期天数]
+  const BILL = { 东京备份: ['$4 / 月', 23, 30], 香港探针: ['¥30 / 月', 5, 30], begonia主服务器: ['$80 / 年', 213, 365], 流量鸡: ['€1 / 月', 19, 30],
+    洛杉矶zgo线路机: ['$66 / 年', 141, 365], 甲骨文法兰西: ['免费', null], 甲骨文凤凰城: ['免费', null], 甲骨文日本: ['免费', null], 阿里云杭州: ['¥99 / 年', 302, 365] };
+  const EXTRA = { SG: '新加坡探针', TW: '台北 Hinet', MO: '澳门 CTM', GB: '伦敦小鸡', NL: '阿姆斯特丹', BR: '圣保罗', ZA: '约翰内斯堡', IN: '孟买', AR: '布宜诺斯艾利斯', NZ: '奥克兰', SE: '斯德哥尔摩', TR: '伊斯坦布尔', AE: '迪拜', KP: '平壤', IS: '雷克雅未克', EG: '开罗', CL: '圣地亚哥' };
 
-  let nodes, style = 'fill', selected = null, group = '全部', q = '', prevGot = null, seed = 7;
+  let nodes, style = 'fill', selected = null, group = '全部', q = '', prevGot = null, seed = 7, detail = null;
   const cards = new Map(), origin = Places.origin();
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-
-  // 演示用的计费信息：[价格文字, 剩余天数（null 为长期）]
-  const BILL = { '洛杉矶 CN2 GIA': ['$49.9 / 年', 213], '圣何塞': ['$7 / 月', 4], '东京 IIJ': ['¥35 / 月', 81], '香港 HKT': ['¥60 / 月', 19], '法兰克福': ['€4.5 / 月', null], '纽约': ['免费', null] };
-  let uid = 0;
   const ymd = (days) => { const d = new Date(Date.now() + days * 864e5), p = (x) => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
-  function mk(name, region, grp, os, cores, mem, disk) {
+  let uid = 0;
+
+  function mk(name, region, os, arch, cpuName, cores, mem, disk, virt) {
     const cpu0 = 3 + rnd() * 30, hist = [];
     for (let i = 0, v = cpu0; i < 40; i++) { v = Math.min(98, Math.max(1, v + (rnd() - 0.5) * 10)); hist.push(v); }
     const b = BILL[name];
-    return { id: 'n' + (uid++), name, region, group: grp, os, arch: 'x86_64', cores, memTotal: mem * GB, swapTotal: mem >= 2 ? GB : 0, diskTotal: disk * GB,
+    return { id: 'n' + (uid++), name, region, group: '', os, arch, cpuName, cores, virt, kernel: os.startsWith('Ubuntu') ? '6.8.0-1015-oracle' : os.startsWith('Alpine') ? '6.6.41-0-virt' : '6.1.0-27-amd64',
+      memTotal: mem * GB, swapTotal: mem >= 2 ? Math.min(8, mem / 2) * GB : 0, diskTotal: disk * GB,
       online: true, uptime: Math.floor(rnd() * 90 * 86400 + 3600), cpu: hist[39], hist,
-      memUsed: mem * GB * (0.25 + rnd() * 0.5), swapUsed: GB * rnd() * 0.2, diskUsed: disk * GB * (0.15 + rnd() * 0.55),
-      load: [rnd() * cores, rnd() * cores, rnd() * cores], up: rnd() * 2e6, down: rnd() * 4e6,
-      monthUp: rnd() * 200 * GB, monthDown: rnd() * 400 * GB, tcp: Math.floor(rnd() * 120), udp: Math.floor(rnd() * 20), procs: 80 + Math.floor(rnd() * 120),
-      bill: b ? { text: b[0], days: b[1], until: b[1] == null ? null : ymd(b[1]) } : null };
+      memUsed: mem * GB * (0.25 + rnd() * 0.5), swapUsed: GB * rnd() * 0.3, diskUsed: disk * GB * (0.15 + rnd() * 0.6),
+      load: [cpu0 / 100 * cores, cpu0 / 100 * cores * 1.1, cpu0 / 100 * cores * 1.2], up: rnd() * 2e6, down: rnd() * 4e6,
+      monthUp: rnd() * 200 * GB, monthDown: rnd() * 400 * GB, tcp: Math.floor(rnd() * 120), udp: Math.floor(rnd() * 20), procs: 80 + Math.floor(rnd() * 280),
+      bill: b ? { text: b[0], days: b[1], until: b[1] == null ? null : ymd(b[1]), cycle: b[2] } : null };
   }
   function reset() {
     seed = 7; uid = 0; nodes = BASE.map((b) => mk(...b));
-    const ny = nodes[3]; ny.hist = ny.hist.map((v, i) => Math.min(97, v * 0.5 + i * 2.1)); ny.cpu = ny.hist[39];
+    nodes[9].kernel = '7.0.0-1009-oracle';
+    const hot = nodes[4]; hot.hist = hot.hist.map((v, i) => Math.min(96, v * 0.5 + i * 2.1)); hot.cpu = hot.hist[39];
     selected = null; prevGot = null;
     cards.clear(); $('nodes').innerHTML = '';
   }
+
+  /* —— 演示用的历史数据源（正式主题里换成 Komari 接口） —— */
+  const hashOf = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 2147483647; return h || 1; };
+  function series(id, n, stepMs, gapAt) {
+    const node = nodes.find((x) => x.id === id);
+    let s = hashOf(id + n), now = Date.now();
+    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const out = { t: [], cpu: [], ram: [], swap: [], disk: [], netIn: [], netOut: [], load: [], tcp: [], udp: [] };
+    let c = node.cpu, m = (node.memUsed / node.memTotal) * 100;
+    for (let i = 0; i < n; i++) {
+      const t = now - (n - 1 - i) * stepMs, hr = new Date(t).getHours(), day = 0.6 + 0.4 * Math.sin(((hr - 8) / 24) * Math.PI * 2);
+      const gap = gapAt && i > n * gapAt[0] && i < n * gapAt[1];
+      c = Math.min(98, Math.max(1, c + (r() - 0.5) * 6)); m = Math.min(95, Math.max(10, m + (r() - 0.5) * 1.5));
+      out.t.push(t);
+      out.cpu.push(gap ? null : stepMs < 60e3 ? c : c * (0.7 + day * 0.4));
+      out.ram.push(gap ? null : m);
+      out.swap.push(gap ? null : 5 + r() * 3);
+      out.disk.push(gap ? null : node.diskUsed * (0.97 + (i / n) * 0.03));
+      out.netIn.push(gap ? null : node.down * day * (0.4 + r() * 1.2));
+      out.netOut.push(gap ? null : node.up * day * (0.4 + r() * 1.2));
+      out.load.push(gap ? null : (c / 100) * node.cores * (0.8 + r() * 0.4));
+      out.tcp.push(gap ? null : Math.round(node.tcp * (0.7 + r() * 0.6)));
+      out.udp.push(gap ? null : Math.round(node.udp * (0.5 + r())));
+    }
+    // 随机游走从当前值出发，反过来放，曲线末端正好接上实时数据
+    for (const k in out) if (k !== 't') out[k].reverse();
+    return out;
+  }
+  const wait = (v) => new Promise((ok) => setTimeout(() => ok(v), 260));
+  const source = {
+    recent: (id) => wait(series(id, 60, 2000)),
+    records: (id, h) => wait(series(id, h <= 4 ? h * 60 : h <= 24 ? 288 : h <= 168 ? 336 : 360, (h * 3600e3) / (h <= 4 ? h * 60 : h <= 24 ? 288 : h <= 168 ? 336 : 360), h >= 168 ? [0.62, 0.64] : null)),
+    ping: (id, h) => {
+      const node = nodes.find((x) => x.id === id), pl = Places.match(node.name, node.region);
+      const home = Places.byCode('SHA');
+      const base = pl && pl.lat != null ? Ticket.km(home, pl) / 100 * 1.5 + 8 : 120;
+      const n = Math.min(360, h * 60), step = (h * 3600e3) / n;
+      let s = hashOf(id + 'p' + h); const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      const tasks = [{ id: 1, name: '上海电信' }, { id: 2, name: '上海联通' }, { id: 3, name: '上海移动' }];
+      const data = {};
+      tasks.forEach((t, k) => {
+        const b = base * [1, 0.92, 1.12][k];
+        data[t.id] = Array.from({ length: n }, (_, i) => [Date.now() - (n - 1 - i) * step, r() < 0.012 ? null : b + r() * b * 0.12 + (r() < 0.04 ? r() * b * 0.8 : 0)]);
+      });
+      return wait({ tasks, data });
+    },
+    days: (id) => {
+      let s = hashOf(id + 'd'); const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      const out = [];
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date(Date.now() - i * 864e5), x = r();
+        out.push({ date: `${d.getMonth() + 1}-${d.getDate()}`, ratio: x < 0.06 ? 0.93 + r() * 0.05 : x < 0.16 ? 0.985 + r() * 0.012 : 1 });
+      }
+      return wait(out);
+    },
+  };
 
   function regions() {
     const r = {};
     for (const n of nodes) { const x = (r[n.region] ||= { total: 0, online: 0 }); x.total++; if (n.online) x.online++; }
     return r;
   }
-
   function toast(msg) {
     const t = document.createElement('div');
     t.className = 'toast'; t.textContent = msg;
@@ -259,8 +329,9 @@ footer.site a { color: inherit; }
   }
 
   function drawNodes() {
-    const groups = ['全部', ...new Set(nodes.map((n) => n.group))];
+    const groups = ['全部', ...new Set(nodes.map((n) => n.group).filter(Boolean))];
     if (!groups.includes(group)) group = '全部';
+    $('tabs').hidden = groups.length < 2;
     $('tabs').innerHTML = groups.map((g) => `<button class="tab" data-g="${esc(g)}" aria-pressed="${g === group}">${esc(g)}<small>${g === '全部' ? nodes.length : nodes.filter((n) => n.group === g).length}</small></button>`).join('');
     const kw = q.trim().toLowerCase();
     const box = $('nodes');
@@ -268,7 +339,7 @@ footer.site a { color: inherit; }
     let shown = 0;
     for (const n of list) {
       let c = cards.get(n.id);
-      if (!c) { c = Ticket.create(n, { origin }); cards.set(n.id, c); }
+      if (!c) { c = Ticket.create(n, { origin, onClick: (id) => { location.hash = 'node-' + id; } }); cards.set(n.id, c); }
       else c.update(n);
       const ok = (group === '全部' || n.group === group) && (!selected || n.region === selected)
         && (!kw || (n.name + n.os + WorldMap.regionName(n.region) + (c.place ? c.place.code + (c.place.city || '') : '')).toLowerCase().includes(kw));
@@ -298,6 +369,20 @@ footer.site a { color: inherit; }
 
   const all = () => { drawHello(); drawMap(); drawNodes(); drawAch(); };
 
+  function route() {
+    const m = location.hash.match(/^#node-(.+)$/);
+    const n = m && nodes.find((x) => x.id === m[1]);
+    if (detail) { detail.destroy(); detail = null; }
+    $('home').hidden = !!n;
+    $('detail').hidden = !n;
+    if (n) {
+      detail = Detail.mount($('detail'), { node: n, nodes, source, origin,
+        onPick: (id) => { location.hash = 'node-' + id; }, onBack: () => { location.hash = ''; } });
+      scrollTo(0, 0);
+    }
+  }
+  addEventListener('hashchange', route);
+
   function tick() {
     for (const n of nodes) {
       if (!n.online) continue;
@@ -307,8 +392,10 @@ footer.site a { color: inherit; }
       n.monthUp += n.up * 2; n.monthDown += n.down * 2;
       n.uptime += 2;
       n.hist = [...n.hist.slice(1), n.cpu];
+      n.load = [n.cpu / 100 * n.cores * (0.9 + Math.random() * 0.2), n.load[1], n.load[2]];
     }
-    drawHello(); drawNodes();
+    if (detail) { const m = location.hash.match(/^#node-(.+)$/); const n = m && nodes.find((x) => x.id === m[1]); if (n) detail.update(n, nodes); }
+    else { drawHello(); drawNodes(); }
   }
 
   $('chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; selected = selected === b.dataset.c ? null : b.dataset.c; drawMap(); drawNodes(); });
@@ -318,7 +405,7 @@ footer.site a { color: inherit; }
     const b = e.target.closest('.tab'); if (!b) return;
     for (const x of $('face').children) x.setAttribute('aria-pressed', x === b);
     let i = 0;
-    for (const c of cards.values()) { if (c.el.hidden) { c.setOpen(b.dataset.v === '1', false); continue; } const v = b.dataset.v === '1'; setTimeout(() => c.setOpen(v), i++ * 60); }
+    for (const c of cards.values()) { const v = b.dataset.v === '1'; if (c.el.hidden) { c.setOpen(v, false); continue; } setTimeout(() => c.setOpen(v), i++ * 60); }
   });
 
   const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
@@ -338,7 +425,7 @@ footer.site a { color: inherit; }
     const left = Object.keys(EXTRA).filter((c) => !have.has(c));
     if (!left.length) return toast('演示地区已经全部点亮了');
     const c = left[Math.floor(Math.random() * left.length)];
-    nodes.push(mk(EXTRA[c][0], c, EXTRA[c][1], 'Debian 12', 1, 1, 20));
+    nodes.push(mk(EXTRA[c], c, 'Debian 12', 'x86_64', 'Intel Xeon', 1, 1, 20, 'kvm'));
     toast(`${WorldMap.flagOf(c)} 新点亮：${WorldMap.regionName(c)}`);
     all();
   });
@@ -356,6 +443,7 @@ footer.site a { color: inherit; }
 
   reset();
   all();
+  route();
   setInterval(tick, 2000);
 }
 </script>
