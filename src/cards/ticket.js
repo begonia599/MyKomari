@@ -33,6 +33,18 @@ const Ticket = (() => {
   }
   const hash = (str) => { let h = 7; for (const ch of String(str)) h = (h * 31 + ch.charCodeAt(0)) % 2147483647; return h || 1; };
 
+  /** 装饰用条形码：由节点 ID 生成，每台机器固定不变 */
+  function bars(seed) {
+    let s = seed || 1, x = 0, out = '';
+    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    while (x < 148) {
+      const w = r() < 0.55 ? 1 : r() < 0.6 ? 2 : 3;
+      out += `<rect x="${x}" y="0" width="${w}" height="20"/>`;
+      x += w + (r() < 0.55 ? 1 : 2);
+    }
+    return `<svg viewBox="0 0 ${x} 20" preserveAspectRatio="none" aria-hidden="true">${out}</svg>`;
+  }
+
   function bar(p) {
     const cls = p >= 90 ? 'max' : p >= 75 ? 'hi' : '';
     return `<div class="bar"><i class="${cls}" style="width:${p.toFixed(1)}%"></i></div>`;
@@ -76,6 +88,8 @@ const Ticket = (() => {
     const rn = WorldMap.regionName(node.region);
     const code = place ? place.code : node.region || '—';
     const cityLine = place && place.city && place.city !== rn ? `${place.city} · ${rn}` : rn;
+    const ticketNo = `${code}-${String(node.id).replace(/[^0-9a-z]/gi, '').slice(-4).toUpperCase().padStart(4, '0')}`;
+    const barcode = bars(hash(node.id + node.name));
     let dist = null;
     if (opt.origin && place && place.lat != null && opt.origin.code !== place.code) dist = km(opt.origin, place);
 
@@ -128,8 +142,14 @@ const Ticket = (() => {
       st.innerHTML = `<i></i>${!n.online ? '取消' : late ? '延误' : '准点'}`;
       st.title = !n.online ? '离线' : late ? '负载很高' : `在线 · 已运行 ${fmtUp(n.uptime)}`;
       el.classList.toggle('off', !n.online);
-      $('stub').innerHTML = `<span>CPU</span>${spark(n)}<b>${n.online ? (n.cpu || 0).toFixed(0) + '%' : '—'}</b>
-        <div class="net"><span>↑ <b>${n.online ? fmtB(n.up) + '/s' : '—'}</b></span><span>↓ <b>${n.online ? fmtB(n.down) + '/s' : '—'}</b></span><span>${n.online ? '运行 ' + fmtUp(n.uptime) : '离线中'}</span></div>`;
+      const bill = n.bill;
+      const soon = bill && bill.days != null && bill.days >= 0 && bill.days <= 7;
+      const until = !bill ? '—' : bill.days == null ? '长期' : bill.days < 0 ? '已过期' : bill.until || `${bill.days} 天后`;
+      $('stub').innerHTML = `
+        <div class="tk-f"><span>票价</span><b>${bill ? esc(bill.text) : '—'}</b></div>
+        <div class="tk-f"><span>有效期至</span><b class="${soon || (bill && bill.days < 0) ? 'soon' : ''}" ${soon ? `title="还剩 ${bill.days} 天"` : ''}>${esc(until)}</b></div>
+        <div class="tk-f"><span>本月里程</span><b>${fmtB((n.monthUp || 0) + (n.monthDown || 0))}</b></div>
+        <div class="tk-bc">${barcode}<span>No. ${esc(ticketNo)}</span></div>`;
       $('stamp').innerHTML = n.online ? '' : `<div class="tk-stamp"><b>离线</b><small>${esc(n.offAt || '')}</small></div>`;
 
       $('osline').textContent = [n.os, n.arch].filter(Boolean).join(' · ');
