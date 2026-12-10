@@ -90,8 +90,6 @@ const Ticket = (() => {
     const cityLine = place && place.city && place.city !== rn ? `${place.city} · ${rn}` : rn;
     const ticketNo = `${code}-${String(node.id).replace(/[^0-9a-z]/gi, '').slice(-4).toUpperCase().padStart(4, '0')}`;
     const barcode = bars(hash(node.id + node.name));
-    let dist = null;
-    if (opt.origin && place && place.lat != null && opt.origin.code !== place.code) dist = km(opt.origin, place);
 
     el.innerHTML = `
       <div class="uv" inert>
@@ -113,7 +111,7 @@ const Ticket = (() => {
           <div class="tk-f span2"><span>航班</span><b class="name"><span class="flag">${WorldMap.flagOf(node.region)}</span> ${esc(node.name)}</b></div>
           <div class="tk-f"><span>状态</span><b class="tk-st" data-k="st"></b></div>
           <div class="tk-f"><span>当地时间</span><b data-k="time"></b></div>
-          <div class="tk-f" ${dist ? `title="光在光纤里跑一个来回，至少也要 ${Math.round(dist / 100)} ms"` : ''}><span>${dist ? '距你' : '机型'}</span><b>${dist ? Math.round(dist).toLocaleString('zh-CN') + ' km' : esc((node.os || '').split(' ')[0] || '—')}</b></div>
+          <div class="tk-f" title="机器当地时间与你电脑时间的差"><span>时差</span><b data-k="tz">—</b></div>
           <div class="tk-f"><span>舱位</span><b data-k="cabin"></b></div>
         </div>
         <div class="tk-tear"><i></i></div>
@@ -135,6 +133,8 @@ const Ticket = (() => {
       const ph = lt ? Places.phase(lt.hour) : 'day';
       $('scene').className = `tk-sc ph-${ph}`;
       $('time').textContent = lt ? `${lt.hh}:${lt.mm} ${PH[ph]}` : '—';
+      const td = place && place.tz && Places.diff(place.tz);
+      $('tz').textContent = td ? td.text : '—';
       $('cabin').textContent = `${n.cores || '?'}C / ${fmtShort(n.memTotal)}`;
       const late = n.online && (n.cpu >= 90 || pct(n.memUsed, n.memTotal) >= 95);
       const st = $('st');

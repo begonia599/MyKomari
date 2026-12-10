@@ -1,6 +1,7 @@
 /* 城市识别：从节点名称里认出常见机房城市，得到城市代码、时区和经纬度。
  * Places.match(name, regionCode) → { code, city, tz, lat, lon } | null
  * Places.localTime(tz) → { hh, mm, hour, offset }
+ * Places.diff(tz) → { min, text }  机器时区相对访客的时差
  */
 const Places = (() => {
   // [代码, 中文名, 时区, 纬度, 经度, 国家, ...别名（小写匹配）]
@@ -146,6 +147,31 @@ const Places = (() => {
     }
   }
 
+  /** 某时区此刻相对 UTC 的分钟数（含夏令时） */
+  function offsetMin(tz, now = new Date()) {
+    try {
+      const f = (fmts['o' + tz] ||= new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }));
+      const p = Object.fromEntries(f.formatToParts(now).map((x) => [x.type, +x.value]));
+      const t = Math.floor(now.getTime() / 60000) * 60000;
+      return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - t) / 60000);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /**
+   * 时差：机器所在时区 − 访客浏览器时区
+   * → { min, text }  text 如「同时区」「快 1 小时」「慢 15 小时」「快 2 小时 30 分」
+   */
+  function diff(tz, now = new Date()) {
+    const o = offsetMin(tz, now);
+    if (o == null) return null;
+    const min = o + now.getTimezoneOffset();
+    if (!min) return { min, text: '同时区' };
+    const a = Math.abs(min), h = Math.floor(a / 60), m = a % 60;
+    return { min, text: `${min > 0 ? '快' : '慢'} ${h ? h + ' 小时' : ''}${h && m ? ' ' : ''}${m ? m + ' 分' : ''}` };
+  }
+
   /** 昼夜：dawn 5-7 / day 7-17 / dusk 17-19 / night */
   function phase(hour) {
     if (hour >= 7 && hour < 17) return 'day';
@@ -181,5 +207,5 @@ const Places = (() => {
     return map;
   }
 
-  return { match, localTime, phase, byCode, origin, parseOverrides, CITIES };
+  return { match, localTime, diff, phase, byCode, origin, parseOverrides, CITIES };
 })();

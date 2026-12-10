@@ -122,7 +122,8 @@ const Detail = (() => {
     function drawLive() {
       const n = node, lt = place && Places.localTime(place.tz), ph = lt ? Places.phase(lt.hour) : 'day';
       $('hero').className = `tk-sc dt-hero ph-${ph}`;
-      $('time').innerHTML = lt ? `<span class="serif">${lt.hh}:${lt.mm}</span><small>${PH[ph]} · ${lt.offset}</small>` : '';
+      const td = place && place.tz && Places.diff(place.tz);
+      $('time').innerHTML = lt ? `<span class="serif">${lt.hh}:${lt.mm}</span><small>${PH[ph]} · ${lt.offset}${td ? ' · ' + (td.min ? '比你' + td.text : '和你同时区') : ''}</small>` : '';
       const late = n.online && n.cpu >= 90;
       $('st').className = `dt-st ${!n.online ? 'cancel' : late ? 'late' : ''}`;
       $('st').innerHTML = `<i></i>${!n.online ? '离线' : late ? '负载高' : '在线'}`;
