@@ -3,129 +3,227 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Komari 点亮地图预览</title>
-<meta name="claude:search" content="A preview of a world map for a server monitoring page, where countries that host a server light up like collected achievements. Switch between a filled map and a dot-matrix map, light and dark, add sample servers or take one offline, and watch region chips, continent progress bars and achievement badges update.">
+<title>Komari 主题首页预览</title>
+<meta name="claude:search" content="A homepage preview for a server monitoring theme in a calm, minimal style with warm off-white and dark modes. A world map lights up the countries that host servers like collected achievements, followed by live node cards with CPU, memory, disk and network, and a badge wall of achievements. A small demo panel switches map style and simulates new servers or outages.">
 <style>
-/* VOICE  everyday collecting: calm monitoring panel, with the pleasure of a stamp album
-   IDEA   a travel stamp album: every country that hosts a server is a stamp collected
-   PICTURE the world map itself, full width, lit countries plus pulsing markers
-   COLOUR  neutral panel, grey-lavender land, one green that lights things up, amber and red for trouble
-   TYPE    system Chinese sans (PingFang / YaHei), tabular figures
-   LAYOUT  title + figures row, controls, map full width, chips; then continents beside achievements; stacks on phones */
+/* VOICE  everyday monitoring, calm and quiet: a well-kept notebook, not a control room
+   IDEA   a travel journal: a greeting, the map of places collected, then the entries (servers)
+   PICTURE the world map, countries with servers lit in a soft clay colour
+   COLOUR  warm ivory ground / warm charcoal at night, near-black ink, one clay accent, amber and brick for trouble
+   TYPE    Source Serif 4 for headings and figures, system Chinese sans for everything else
+   LAYOUT  slim top bar, serif greeting with one status line, map card, node grid, achievements; single column on phones */
+@font-face { font-family: "Source Serif 4"; font-weight: 400; font-display: swap; src: url(data:font/woff2;base64,__SERIF400__) format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-weight: 600; font-display: swap; src: url(data:font/woff2;base64,__SERIF600__) format("woff2"); }
 @font-face { font-family: "Twemoji Country Flags"; unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E007F; src: url(data:font/woff2;base64,__FLAGFONT__) format("woff2"); font-display: swap; }
-:root { color-scheme: light dark;
-  --bg: light-dark(#f4f4f6, #0c0e13); --panel: light-dark(#ffffff, #151821); --ink: light-dark(#1b1d23, #e8eaf0); --muted: light-dark(#6b7080, #8b92a3);
-  --line: light-dark(#e6e6ec, #252a36); --land: light-dark(#dedde6, #262b37); --land-hover: light-dark(#cfcdd9, #323848);
-  --accent: #2ea56f; --warn: #e3a13a; --down: #e5534b; --chip: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
-:root[data-theme=light] { color-scheme: light; }
-:root[data-theme=dark] { color-scheme: dark; }
+:root { color-scheme: light; --bg: #faf9f5; --bg2: #f0eee6; --panel: #ffffff; --ink: #141413; --ink2: #3d3d3a; --muted: #73726c; --line: #e5e2d8;
+  --accent: #c96442; --land: #e8e5da; --land-hover: #dbd7c9; --warn: #c48a2c; --down: #b5493f; --track: #ecebe4; --chip: #f3f1ea; }
+:root[data-theme=dark] { color-scheme: dark; --bg: #262624; --bg2: #1f1e1d; --panel: #30302e; --ink: #faf9f5; --ink2: #c9c7bd; --muted: #9c9a92; --line: #403f3b;
+  --accent: #d97757; --land: #3d3c38; --land-hover: #4b4a46; --warn: #d9a441; --down: #e0675c; --track: #3d3c38; --chip: #393835; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { color-scheme: dark; --bg: #262624; --bg2: #1f1e1d; --panel: #30302e; --ink: #faf9f5; --ink2: #c9c7bd; --muted: #9c9a92; --line: #403f3b;
+  --accent: #d97757; --land: #3d3c38; --land-hover: #4b4a46; --warn: #d9a441; --down: #e0675c; --track: #3d3c38; --chip: #393835; } }
 * { box-sizing: border-box; min-width: 0; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 "Twemoji Country Flags", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; overflow-x: clip; }
-.wrap { max-width: 1180px; margin: 0 auto; padding: 24px max(16px, 3vw) 48px; }
-.note { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
-.hero { padding: 20px 22px 18px; }
-.hero-top { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }
-h1 { margin: 0; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.1; letter-spacing: -.01em; font-weight: 700; text-wrap: balance; }
-h1 b { color: var(--accent); font-variant-numeric: tabular-nums; }
-.figs { display: flex; gap: 26px; flex-wrap: wrap; }
-.fig-n { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.2; }
-.fig-n small { font-size: 14px; color: var(--muted); font-weight: 500; }
-.fig-l { font-size: 13px; color: var(--muted); }
-.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 0 0 14px; }
-.seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
-.seg button, .btn { font: inherit; font-size: 14px; color: var(--ink); background: transparent; border: 0; border-radius: 7px; padding: 0 12px; min-height: 34px; cursor: pointer; }
-.seg button[aria-pressed=true] { background: var(--panel); box-shadow: 0 1px 3px rgb(0 0 0 / .12); font-weight: 600; }
-.btn { border: 1px solid var(--line); background: var(--panel); }
-.btn:hover, .seg button:hover { background: color-mix(in srgb, var(--ink) 6%, var(--panel)); }
-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-#swatches { display: inline-flex; align-items: center; gap: 6px; }
-.ctl-l { font-size: 13px; color: var(--muted); margin-right: 6px; }
-.sw { width: 26px; height: 26px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--line); }
-.sw[aria-pressed=true] { box-shadow: 0 0 0 2px var(--ink); }
-.map-box { padding: 4px 0 6px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.chip { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; color: var(--ink); background: var(--chip); border: 1px solid transparent; border-radius: 999px; padding: 3px 12px 3px 9px; min-height: 32px; cursor: pointer; white-space: nowrap; }
-.chip .n { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 600; }
-.chip.is-partial { background: color-mix(in srgb, var(--warn) 16%, var(--panel)); }
-.chip.is-partial .n { color: color-mix(in srgb, var(--warn) 70%, var(--ink)); }
-.chip.is-down { background: color-mix(in srgb, var(--down) 14%, var(--panel)); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 "Twemoji Country Flags", -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+.serif { font-family: "Source Serif 4", "Songti SC", "Noto Serif SC", "PingFang SC", "Microsoft YaHei", serif; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 max(16px, 3vw); }
+button { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 顶栏 */
+.top { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 19px; color: var(--ink); text-decoration: none; letter-spacing: -.01em; }
+.brand svg { width: 20px; height: 20px; color: var(--accent); }
+.top-r { display: flex; align-items: center; gap: 4px; }
+.ib { width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: transparent; border-radius: 8px; color: var(--muted); cursor: pointer; text-decoration: none; }
+.ib:hover { background: var(--bg2); color: var(--ink); }
+.ib svg { width: 18px; height: 18px; }
+.live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); margin-right: 6px; }
+.live i { width: 7px; height: 7px; border-radius: 50%; background: #5a9e6f; }
+
+/* 问候 */
+.hello { padding: 36px 0 26px; }
+.hello h1 { margin: 0 0 10px; font-size: clamp(28px, 4.2vw, 40px); font-weight: 400; line-height: 1.15; letter-spacing: -.015em; text-wrap: balance; }
+.hello h1 em { font-style: normal; color: var(--down); }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 22px; color: var(--muted); font-size: 14px; }
+.stats b { color: var(--ink2); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* 卡片 */
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.sec-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin: 0 0 14px; }
+.sec-h h2 { margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -.01em; }
+.sec-h .sub { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+section { margin-bottom: 40px; }
+.mapc { padding: 18px 20px 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; background: var(--chip); border: 1px solid transparent; border-radius: 8px; padding: 0 10px; min-height: 32px; cursor: pointer; white-space: nowrap; }
+.chip:hover { border-color: var(--line); }
+.chip .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.chip.is-partial .n { color: var(--warn); }
 .chip.is-down .n { color: var(--down); }
-.chip[aria-pressed=true] { border-color: var(--ink); }
-.flag { font-size: 17px; line-height: 1; }
-.grid2 { display: grid; gap: 16px; margin-top: 16px; }
-.sec { padding: 18px 20px; }
-h2 { margin: 0 0 12px; font-size: 17px; font-weight: 650; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-h2 span { font-size: 13px; color: var(--muted); font-weight: 500; }
-.cont { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-.ct { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 8px; padding: 10px 12px; border-radius: 10px; background: var(--bg); }
-.ct .bar { grid-column: 1 / -1; }
-.ct b { font-weight: 600; font-size: 14px; }
-.cont .bar { height: 8px; border-radius: 99px; background: var(--land); overflow: hidden; }
-.cont .bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s; }
-.cont .v { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
-.cont .off { opacity: .45; }
-.ach { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
-.badge { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 2px 10px; align-items: center; padding: 10px; border-radius: 10px; border: 1px solid var(--line); }
-.badge .ic { grid-row: span 2; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; background: var(--chip); }
-.badge b { font-size: 14px; font-weight: 600; line-height: 1.25; }
-.badge small { font-size: 12px; color: var(--muted); line-height: 1.3; }
-.badge.no .ic { background: var(--land); filter: grayscale(1); opacity: .55; }
-.badge.no b { color: var(--muted); }
-.badge.got { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.chip[aria-pressed=true] { border-color: var(--ink2); background: var(--panel); }
+.flag { font-size: 16px; line-height: 1; }
+
+/* 节点 */
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tabs { display: flex; flex-wrap: wrap; gap: 2px; }
+.tab { border: 0; background: transparent; border-radius: 8px; padding: 0 12px; min-height: 34px; color: var(--muted); cursor: pointer; font-size: 14px; }
+.tab:hover { color: var(--ink); }
+.tab[aria-pressed=true] { background: var(--bg2); color: var(--ink); font-weight: 500; }
+.tab small { font-size: 12px; opacity: .7; margin-left: 3px; }
+.search { width: 200px; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); padding: 0 12px; font: inherit; font-size: 16px; }
+.search::placeholder { color: var(--muted); }
+.nodes { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.node { padding: 14px 16px 12px; cursor: pointer; transition: border-color .15s; }
+.node:hover { border-color: color-mix(in srgb, var(--ink) 25%, var(--line)); }
+.node.off { background: transparent; }
+.node.off .m, .node.off .nf { opacity: .4; }
+.nh { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; margin-bottom: 12px; }
+.nh .flag { font-size: 22px; }
+.nh h3 { margin: 0; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nh p { margin: 0; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.st i { width: 7px; height: 7px; border-radius: 50%; background: #5a9e6f; }
+.off .st { color: var(--down); }
+.off .st i { background: var(--down); }
+.m { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) 3.4em; gap: 7px 10px; align-items: center; font-size: 13px; }
+.m span { color: var(--muted); }
+.m b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink2); }
+.bar { height: 5px; border-radius: 9px; background: var(--track); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 9px; background: var(--ink2); opacity: .75; transition: width .6s ease; }
+.bar i.hi { background: var(--warn); opacity: 1; }
+.bar i.max { background: var(--down); opacity: 1; }
+.nf { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nf b { font-weight: 500; color: var(--ink2); }
+.empty { grid-column: 1 / -1; padding: 40px; text-align: center; color: var(--muted); }
+
+/* 成就 */
+.conts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.ct { padding: 12px 14px; }
+.ct-h { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 14px; margin-bottom: 8px; }
+.ct-h span { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.ct .bar i { background: var(--accent); opacity: 1; }
+.ct.no { color: var(--muted); }
+.ach { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.badge { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 1px 12px; align-items: center; padding: 12px 14px; }
+.badge .ic { grid-row: span 2; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
+.badge b { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.badge small { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.badge.no { background: transparent; }
+.badge.no .ic { background: var(--track); filter: grayscale(1); opacity: .5; }
+.badge.no b { color: var(--muted); font-weight: 500; }
 .badge.new { animation: pop .6s ease-out; }
-@keyframes pop { 0% { transform: scale(.9); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .badge.new { animation: none; } }
-.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 14px; box-shadow: 0 8px 24px rgb(0 0 0 / .2); z-index: 60; }
-@media (max-width: 760px) { .hero, .sec { padding: 16px 14px; } .cont { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ach { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .badge { grid-template-columns: 32px minmax(0, 1fr); } .badge .ic { width: 32px; height: 32px; font-size: 16px; } }
+@keyframes pop { 0% { transform: scale(.94); } 60% { transform: scale(1.03); } 100% { transform: scale(1); } }
+
+footer.site { padding: 24px 0 90px; text-align: center; color: var(--muted); font-size: 13px; }
+footer.site a { color: inherit; }
+
+/* 演示控制（不属于主题本身） */
+.demo { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: calc(100vw - 32px); padding: 8px; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: 13px; box-shadow: 0 8px 28px rgb(0 0 0 / .22); }
+.demo > span { padding: 0 4px; opacity: .7; }
+.demo button { border: 0; border-radius: 8px; padding: 0 10px; min-height: 32px; background: color-mix(in srgb, var(--bg) 14%, var(--ink)); color: var(--bg); cursor: pointer; }
+.demo button:hover, .demo button[aria-pressed=true] { background: color-mix(in srgb, var(--bg) 28%, var(--ink)); }
+.toast { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); background: var(--panel); color: var(--ink); border: 1px solid var(--line); padding: 10px 16px; border-radius: 10px; font-size: 14px; box-shadow: 0 8px 24px rgb(0 0 0 / .12); z-index: 60; white-space: nowrap; }
+
+@media (max-width: 900px) { .conts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .hello { padding: 22px 0 18px; }
+  .mapc { padding: 12px 12px 14px; }
+  .conts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .search { width: 100%; }
+  .tools { width: 100%; }
+  .ach { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .badge { grid-template-columns: 30px minmax(0, 1fr); padding: 10px; gap: 1px 10px; }
+  .badge .ic { width: 30px; height: 30px; font-size: 15px; }
+  .live span { display: none; }
+}
 /*__MAPCSS__*/
+.wm-mark .wm-dot { fill: var(--panel); }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <p class="note">主题地图预览 · 以下服务器均为演示数据，按你截图里的 13 台机器摆放</p>
-  <section class="panel hero">
-    <div class="hero-top">
-      <h1>已点亮 <b id="nLit">0</b> 个地区</h1>
-      <div class="figs">
-        <div><div class="fig-n" id="fOnline">0</div><div class="fig-l">服务器在线</div></div>
-        <div><div class="fig-n" id="fCollect">0</div><div class="fig-l">收集进度</div></div>
-        <div><div class="fig-n" id="fAch">0</div><div class="fig-l">成就</div></div>
-      </div>
+  <header class="top">
+    <a class="brand serif" href="#">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.4 10h15.2M10 1.8c2.3 2.3 3.4 5 3.4 8.2s-1.1 5.9-3.4 8.2M10 1.8C7.7 4.1 6.6 6.8 6.6 10s1.1 5.9 3.4 8.2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+      bgnhub
+    </a>
+    <div class="top-r">
+      <span class="live" title="实时数据已连接"><i></i><span>实时</span></span>
+      <button class="ib" id="themeBtn" aria-label="切换明暗模式" title="切换明暗模式"></button>
+      <a class="ib" href="#" aria-label="管理后台" title="管理后台"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
     </div>
-    <div class="controls">
-      <span><span class="ctl-l">样式</span><span class="seg" id="segStyle"><button data-v="fill" aria-pressed="true">色块</button><button data-v="dots" aria-pressed="false">点阵</button></span></span>
-      <span><span class="ctl-l">底色</span><span class="seg" id="segTheme"><button data-v="light">浅色</button><button data-v="dark">深色</button></span></span>
-      <span id="swatches"><span class="ctl-l">点亮色</span></span>
-      <span><span class="ctl-l">演示</span>
-        <button class="btn" id="bAdd">+ 随机地区</button>
-        <button class="btn" id="bOff">随机离线一台</button>
-        <button class="btn" id="bReset">重置</button></span>
-    </div>
-    <div class="map-box"><div id="map"></div></div>
-    <div class="chips" id="chips"></div>
-  </section>
-  <div class="grid2">
-    <section class="panel sec"><h2>大洲进度 <span id="contSum"></span></h2><div class="cont" id="conts"></div></section>
-    <section class="panel sec"><h2>成就 <span id="achSum"></span></h2><div class="ach" id="ach"></div></section>
+  </header>
+
+  <div class="hello">
+    <h1 class="serif" id="greet">晚上好</h1>
+    <div class="stats" id="stats"></div>
   </div>
+
+  <section>
+    <div class="card mapc">
+      <div class="sec-h"><h2 class="serif" id="mapTitle">已点亮 0 个地区</h2><span class="sub" id="mapSub"></span></div>
+      <div id="map"></div>
+      <div class="chips" id="chips"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h">
+      <h2 class="serif">节点</h2>
+      <div class="tools"><div class="tabs" id="tabs"></div><input class="search" id="q" type="search" placeholder="搜索名称、地区、系统" autocomplete="off"></div>
+    </div>
+    <div class="nodes" id="nodes"></div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2 class="serif">成就</h2><span class="sub" id="achSub"></span></div>
+    <div class="conts" id="conts"></div>
+    <div class="ach" id="ach"></div>
+  </section>
+
+  <footer class="site">Powered by <a href="https://github.com/komari-monitor/komari" target="_blank" rel="noopener">Komari Monitor.</a> · 预览中的服务器均为演示数据</footer>
 </div>
+
+<div class="demo" aria-label="演示控制">
+  <span>演示</span>
+  <button data-style="fill" aria-pressed="true">色块</button><button data-style="dots" aria-pressed="false">点阵</button>
+  <button id="bAdd">+ 新地区</button><button id="bOff">随机离线</button><button id="bReset">重置</button>
+</div>
+
 <script>
 /*__JS__*/
 </script>
 <script>
 {
-  const INITIAL = { US: 4, JP: 2, FR: 1, HK: 1, AU: 1, CA: 1, DE: 1, CN: 1, KR: 1 };
-  const POOL = ['SG', 'TW', 'MO', 'GB', 'NL', 'BR', 'ZA', 'IN', 'RU', 'AR', 'NZ', 'SE', 'TR', 'AE', 'MX', 'KP', 'IS', 'EG', 'CL', 'ID', 'VN', 'TH', 'PL', 'IT', 'ES', 'NG', 'KE'];
-  const ACCENTS = [['#2ea56f', '翠绿'], ['#e85d75', '海棠'], ['#3b82f6', '天青'], ['#e8a33a', '琥珀'], ['#8b6cf0', '紫藤']];
-  let regions, style = 'fill', selected = null, prevGot = null;
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const GB = 1024 ** 3;
+  const fmtB = (n) => { const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0; while (n >= 1024 && i < 4) { n /= 1024; i++; } return (i ? n.toFixed(n < 10 ? 1 : 0) : Math.round(n)) + ' ' + u[i]; };
+  const fmtUp = (s) => s >= 86400 ? Math.floor(s / 86400) + ' 天' : s >= 3600 ? Math.floor(s / 3600) + ' 小时' : Math.max(1, Math.floor(s / 60)) + ' 分钟';
 
-  function reset() {
-    regions = {};
-    for (const [k, n] of Object.entries(INITIAL)) regions[k] = { total: n, online: n };
-    selected = null;
+  const BASE = [
+    ['洛杉矶 CN2 GIA', 'US', '北美', 'Debian 12', 2, 2, 40], ['圣何塞', 'US', '北美', 'Ubuntu 24.04', 4, 8, 80],
+    ['达拉斯', 'US', '北美', 'Debian 12', 1, 1, 20], ['纽约', 'US', '北美', 'Alpine 3.20', 1, 0.5, 10],
+    ['多伦多', 'CA', '北美', 'Debian 12', 2, 4, 50], ['东京 IIJ', 'JP', '亚太', 'Debian 12', 2, 4, 60],
+    ['大阪', 'JP', '亚太', 'Ubuntu 22.04', 1, 1, 25], ['香港 HKT', 'HK', '亚太', 'Debian 12', 2, 2, 30],
+    ['首尔', 'KR', '亚太', 'Debian 11', 1, 1, 20], ['悉尼', 'AU', '亚太', 'Ubuntu 24.04', 1, 2, 40],
+    ['上海', 'CN', '国内', 'Alibaba Cloud Linux 3', 2, 2, 40], ['巴黎', 'FR', '欧洲', 'Debian 12', 2, 4, 80],
+    ['法兰克福', 'DE', '欧洲', 'Debian 12', 4, 8, 160],
+  ];
+  const EXTRA = { SG: ['新加坡', '亚太'], TW: ['台北', '亚太'], MO: ['澳门', '亚太'], GB: ['伦敦', '欧洲'], NL: ['阿姆斯特丹', '欧洲'], BR: ['圣保罗', '南美'], ZA: ['约翰内斯堡', '非洲'], IN: ['孟买', '亚太'], AR: ['布宜诺斯艾利斯', '南美'], NZ: ['奥克兰', '亚太'], SE: ['斯德哥尔摩', '欧洲'], TR: ['伊斯坦布尔', '欧洲'], AE: ['迪拜', '亚太'], KP: ['平壤', '亚太'], IS: ['雷克雅未克', '欧洲'], EG: ['开罗', '非洲'], CL: ['圣地亚哥', '南美'] };
+
+  let nodes, style = 'fill', selected = null, group = '全部', q = '', prevGot = null, seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  function mk(name, region, grp, os, cores, mem, disk) {
+    return { name, region, group: grp, os, cores, mem: mem * GB, disk: disk * GB, online: true, uptime: Math.floor(rnd() * 90 * 86400 + 3600),
+      cpu: 3 + rnd() * 30, ram: 0.25 + rnd() * 0.5, dsk: 0.15 + rnd() * 0.55, up: rnd() * 2e6, down: rnd() * 4e6, month: rnd() * 600 * GB };
+  }
+  function reset() { seed = 7; nodes = BASE.map((b) => mk(...b)); nodes[3].cpu = 86; selected = null; prevGot = null; }
+
+  function regions() {
+    const r = {};
+    for (const n of nodes) { const x = (r[n.region] ||= { total: 0, online: 0 }); x.total++; if (n.online) x.online++; }
+    return r;
   }
 
   function toast(msg) {
@@ -135,94 +233,125 @@ h2 span { font-size: 13px; color: var(--muted); font-weight: 500; }
     setTimeout(() => t.remove(), 2600);
   }
 
-  function draw() {
-    const codes = Object.keys(regions).filter((k) => regions[k].total).sort((a, b) => regions[b].total - regions[a].total || a.localeCompare(b));
-    const total = codes.reduce((s, k) => s + regions[k].total, 0);
-    const online = codes.reduce((s, k) => s + regions[k].online, 0);
-    const all = Object.keys(WORLD.names).length;
-    $('nLit').textContent = codes.length;
-    $('fOnline').innerHTML = `${online}<small> / ${total}</small>`;
-    $('fCollect').innerHTML = `${codes.length}<small> / ${all}</small>`;
+  function drawHello() {
+    const h = new Date().getHours();
+    const hi = h < 5 ? '夜深了' : h < 11 ? '早上好' : h < 13 ? '中午好' : h < 18 ? '下午好' : '晚上好';
+    const off = nodes.filter((n) => !n.online).length;
+    $('greet').innerHTML = `${hi}，` + (off ? `<em>${off} 台服务器离线</em>` : `${nodes.length} 台服务器全部在线`);
+    const on = nodes.filter((n) => n.online);
+    const up = on.reduce((s, n) => s + n.up, 0), down = on.reduce((s, n) => s + n.down, 0);
+    const month = nodes.reduce((s, n) => s + n.month, 0);
+    $('stats').innerHTML = `<span>在线 <b>${on.length} / ${nodes.length}</b></span><span>上传 <b>${fmtB(up)}/s</b></span><span>下载 <b>${fmtB(down)}/s</b></span><span>本月流量 <b>${fmtB(month)}</b></span>`;
+  }
 
-    WorldMap.render($('map'), { regions, style, selected, onSelect: (c) => { selected = c; draw(); } });
-
+  function drawMap() {
+    const reg = regions();
+    const codes = Object.keys(reg).sort((a, b) => reg[b].total - reg[a].total || a.localeCompare(b));
+    $('mapTitle').textContent = `已点亮 ${codes.length} 个地区`;
+    $('mapSub').textContent = `收集进度 ${codes.length} / ${Object.keys(WORLD.names).length}`;
+    WorldMap.render($('map'), { regions: reg, style, selected, onSelect: (c) => { selected = c; drawMap(); drawNodes(); } });
     $('chips').innerHTML = codes.map((k) => {
-      const st = WorldMap.stateOf(regions[k]);
-      const r = regions[k];
+      const r = reg[k], st = WorldMap.stateOf(r);
       const n = r.online < r.total ? `${r.online}/${r.total}` : `×${r.total}`;
       return `<button class="chip is-${st}" data-c="${k}" aria-pressed="${selected === k}"><span class="flag">${WorldMap.flagOf(k)}</span>${esc(WorldMap.regionName(k))}<span class="n">${n}</span></button>`;
     }).join('');
+  }
 
-    const cs = Achievements.continentStats(regions);
-    const litC = Object.values(cs).filter((c) => c.lit).length;
-    $('contSum').textContent = `${litC} / 6 个大洲`;
-    $('conts').innerHTML = Object.values(cs).map((c) => {
-      const p = c.total ? (c.lit / c.total) * 100 : 0;
-      return `<div class="ct"><span class="${c.lit ? '' : 'off'}">${c.icon}</span><b class="${c.lit ? '' : 'off'}">${c.name}</b><span class="v">${c.lit} / ${c.total}</span><span class="bar"><i style="width:${Math.max(p, c.lit ? 3 : 0)}%"></i></span></div>`;
-    }).join('');
+  function bar(p) {
+    const cls = p >= 90 ? 'max' : p >= 75 ? 'hi' : '';
+    return `<div class="bar"><i class="${cls}" style="width:${p.toFixed(1)}%"></i></div>`;
+  }
 
-    const list = Achievements.evaluate(regions);
+  function drawNodes() {
+    const groups = ['全部', ...new Set(nodes.map((n) => n.group))];
+    if (!groups.includes(group)) group = '全部';
+    $('tabs').innerHTML = groups.map((g) => `<button class="tab" data-g="${esc(g)}" aria-pressed="${g === group}">${esc(g)}<small>${g === '全部' ? nodes.length : nodes.filter((n) => n.group === g).length}</small></button>`).join('');
+    const kw = q.trim().toLowerCase();
+    const list = nodes.filter((n) => (group === '全部' || n.group === group) && (!selected || n.region === selected)
+      && (!kw || (n.name + n.os + WorldMap.regionName(n.region)).toLowerCase().includes(kw)));
+    list.sort((a, b) => (b.online - a.online));
+    $('nodes').innerHTML = list.length ? list.map((n) => {
+      const ram = n.ram * 100, dsk = n.dsk * 100;
+      return `<article class="card node ${n.online ? '' : 'off'}">
+        <div class="nh"><span class="flag">${WorldMap.flagOf(n.region)}</span><div><h3>${esc(n.name)}</h3><p>${esc(n.os)} · ${n.cores}C / ${fmtB(n.mem).replace(' ', '').replace('B', '')}</p></div>
+        <span class="st"><i></i>${n.online ? fmtUp(n.uptime) : '离线'}</span></div>
+        <div class="m"><span>CPU</span>${bar(n.cpu)}<b>${n.cpu.toFixed(0)}%</b>
+        <span>内存</span>${bar(ram)}<b>${ram.toFixed(0)}%</b>
+        <span>硬盘</span>${bar(dsk)}<b>${dsk.toFixed(0)}%</b></div>
+        <div class="nf"><span>↑ <b>${n.online ? fmtB(n.up) : '0 B'}/s</b></span><span>↓ <b>${n.online ? fmtB(n.down) : '0 B'}/s</b></span><span>本月 ${fmtB(n.month)}</span></div>
+      </article>`;
+    }).join('') : '<div class="empty">没有符合条件的节点</div>';
+  }
+
+  function drawAch() {
+    const reg = regions();
+    const cs = Object.values(Achievements.continentStats(reg));
+    $('conts').innerHTML = cs.map((c) => `<div class="card ct ${c.lit ? '' : 'no'}"><div class="ct-h">${c.name}<span>${c.lit} / ${c.total}</span></div><div class="bar"><i style="width:${Math.max(c.lit ? 4 : 0, c.lit / c.total * 100)}%"></i></div></div>`).join('');
+    const list = Achievements.evaluate(reg);
     const got = new Set(list.filter((a) => a.got).map((a) => a.id));
-    const shown = list.filter((a) => !a.hidden || a.got);
-    $('fAch').innerHTML = `${got.size}<small> / ${list.length}</small>`;
-    $('achSum').textContent = `已解锁 ${got.size} 个 · 另有隐藏成就`;
+    $('achSub').textContent = `已解锁 ${got.size} / ${list.length}`;
+    const shown = list.filter((a) => !a.hidden || a.got).sort((a, b) => b.got - a.got);
     $('ach').innerHTML = shown.map((a) => {
       const isNew = prevGot && a.got && !prevGot.has(a.id);
-      const sub = a.got ? a.desc : (a.progress[1] > 1 ? `${a.desc}（${a.progress[0]}/${a.progress[1]}）` : a.desc);
-      return `<div class="badge ${a.got ? 'got' : 'no'} ${isNew ? 'new' : ''}" title="${esc(a.desc)}"><span class="ic">${a.icon}</span><b>${esc(a.name)}</b><small>${esc(sub)}</small></div>`;
-    }).join('') + (list.some((a) => a.hidden && !a.got) ? `<div class="badge no"><span class="ic">❔</span><b>？？？</b><small>隐藏成就</small></div>` : '');
+      const sub = !a.got && a.progress[1] > 1 ? `${a.desc} · ${a.progress[0]}/${a.progress[1]}` : a.desc;
+      return `<div class="card badge ${a.got ? '' : 'no'} ${isNew ? 'new' : ''}"><span class="ic">${a.icon}</span><b>${esc(a.name)}</b><small>${esc(sub)}</small></div>`;
+    }).join('') + (list.some((a) => a.hidden && !a.got) ? '<div class="card badge no"><span class="ic">？</span><b>隐藏成就</b><small>达成后才会显示</small></div>' : '');
     if (prevGot) for (const a of list) if (a.got && !prevGot.has(a.id)) toast(`${a.icon} 解锁成就「${a.name}」`);
     prevGot = got;
   }
 
-  $('chips').addEventListener('click', (e) => {
-    const b = e.target.closest('.chip');
-    if (!b) return;
-    selected = selected === b.dataset.c ? null : b.dataset.c;
-    draw();
-  });
-  $('segStyle').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    style = b.dataset.v;
-    for (const x of $('segStyle').children) x.setAttribute('aria-pressed', x === b);
-    draw();
-  });
-  function setTheme(v) {
-    document.documentElement.dataset.theme = v;
-    for (const x of $('segTheme').children) x.setAttribute('aria-pressed', x.dataset.v === v);
+  const all = () => { drawHello(); drawMap(); drawNodes(); drawAch(); };
+
+  function tick() {
+    for (const n of nodes) {
+      if (!n.online) continue;
+      n.cpu = Math.min(99, Math.max(1, n.cpu + (Math.random() - 0.5) * 8));
+      n.up = Math.max(0, n.up * (0.7 + Math.random() * 0.6));
+      n.down = Math.max(0, n.down * (0.7 + Math.random() * 0.6));
+      n.month += n.up * 2 + n.down * 2;
+      n.uptime += 2;
+    }
+    drawHello(); drawNodes();
   }
-  $('segTheme').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setTheme(b.dataset.v); });
-  const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  setTheme(cur);
 
-  $('swatches').insertAdjacentHTML('beforeend', ACCENTS.map(([c, n], i) => `<button class="sw" style="background:${c}" title="${n}" aria-label="${n}" aria-pressed="${i === 0}" data-c="${c}"></button>`).join(' '));
-  $('swatches').addEventListener('click', (e) => {
-    const b = e.target.closest('.sw'); if (!b) return;
-    document.documentElement.style.setProperty('--accent', b.dataset.c);
-    for (const x of $('swatches').querySelectorAll('.sw')) x.setAttribute('aria-pressed', x === b);
-  });
+  $('chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; selected = selected === b.dataset.c ? null : b.dataset.c; drawMap(); drawNodes(); });
+  $('tabs').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (!b) return; group = b.dataset.g; drawNodes(); });
+  $('q').addEventListener('input', (e) => { q = e.target.value; drawNodes(); });
 
+  const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>';
+  const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const paintBtn = () => { $('themeBtn').innerHTML = isDark() ? SUN : MOON; };
+  $('themeBtn').addEventListener('click', () => { document.documentElement.dataset.theme = isDark() ? 'light' : 'dark'; paintBtn(); });
+  paintBtn();
+
+  document.querySelectorAll('.demo [data-style]').forEach((b) => b.addEventListener('click', () => {
+    style = b.dataset.style;
+    document.querySelectorAll('.demo [data-style]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    drawMap();
+  }));
   $('bAdd').addEventListener('click', () => {
-    const left = POOL.filter((c) => !regions[c]);
+    const have = new Set(nodes.map((n) => n.region));
+    const left = Object.keys(EXTRA).filter((c) => !have.has(c));
     if (!left.length) return toast('演示地区已经全部点亮了');
     const c = left[Math.floor(Math.random() * left.length)];
-    regions[c] = { total: 1, online: 1 };
-    selected = null;
+    nodes.push(mk(EXTRA[c][0], c, EXTRA[c][1], 'Debian 12', 1, 1, 20));
     toast(`${WorldMap.flagOf(c)} 新点亮：${WorldMap.regionName(c)}`);
-    draw();
+    all();
   });
   $('bOff').addEventListener('click', () => {
-    const up = Object.keys(regions).filter((c) => regions[c].online > 0);
+    const up = nodes.filter((n) => n.online);
     if (!up.length) return;
-    const c = up[Math.floor(Math.random() * up.length)];
-    regions[c].online--;
-    toast(`${WorldMap.flagOf(c)} ${WorldMap.regionName(c)} 有一台服务器离线了`);
-    draw();
+    const n = up[Math.floor(Math.random() * up.length)];
+    n.online = false;
+    toast(`${WorldMap.flagOf(n.region)} ${n.name} 离线了`);
+    all();
   });
-  $('bReset').addEventListener('click', () => { prevGot = null; reset(); draw(); });
+  $('bReset').addEventListener('click', () => { reset(); all(); });
 
   reset();
-  draw();
+  all();
+  setInterval(tick, 2000);
 }
 </script>
 </body>

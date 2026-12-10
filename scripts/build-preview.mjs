@@ -2,11 +2,15 @@
 import fs from 'node:fs';
 const r = (p) => fs.readFileSync(p, 'utf8');
 const js = ['src/map/world-data.js', 'src/map/map.js', 'src/map/achievements.js'].map(r).join('\n');
-const font = fs.readFileSync('node_modules/country-flag-emoji-polyfill/dist/TwemojiCountryFlags.woff2').toString('base64');
+const b64 = (p) => fs.readFileSync(p).toString('base64');
+const font = b64('node_modules/country-flag-emoji-polyfill/dist/TwemojiCountryFlags.woff2');
+const serif = (w) => b64(`node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-${w}-normal.woff2`);
 const html = r('src/preview/preview.html')
   .replace('/*__MAPCSS__*/', () => r('src/map/map.css'))
   .replace('/*__JS__*/', () => js)
-  .replace('__FLAGFONT__', () => font);
+  .replace('__FLAGFONT__', () => font)
+  .replace('__SERIF400__', () => serif(400))
+  .replace('__SERIF600__', () => serif(600));
 fs.mkdirSync('build', { recursive: true });
 fs.writeFileSync('build/preview.html', html);
 console.log(`build/preview.html ${(html.length / 1024).toFixed(0)} KB`);
