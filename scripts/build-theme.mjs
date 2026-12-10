@@ -32,7 +32,9 @@ const js = [
 const cssName = put(`begonia-${hash(css)}.css`, css);
 const jsName = put(`begonia-${hash(js)}.js`, js);
 
+const manifest = JSON.parse(r('komari-theme.json'));
 const html = r('src/theme/index.html')
+  .replace('<link rel="icon"', `<meta name="begonia-version" content="${manifest.version}" />\n<link rel="icon"`)
   .replace('<!--__BODY__-->', () => r('src/app/body.html'))
   .replace('__CSS__', cssName).replace('__JS__', jsName).replace('__SERIF400__', serif400);
 // Komari 会替换这几处，必须原样存在；JS/CSS 里也不能出现 </head> </body>，否则会被插入自定义代码
@@ -42,7 +44,6 @@ for (const need of ['<title>Komari Monitor</title>', 'A simple server monitor to
 for (const [n, s] of [['js', js], ['css', css]]) if (/<\/(head|body)>/i.test(s)) throw new Error(n + ' 里出现了 </head> 或 </body>');
 fs.writeFileSync(`${out}/dist/index.html`, html);
 
-const manifest = JSON.parse(r('komari-theme.json'));
 fs.writeFileSync(`${out}/komari-theme.json`, JSON.stringify(manifest, null, 2) + '\n');
 if (fs.existsSync('build/preview.png')) fs.copyFileSync('build/preview.png', `${out}/preview.png`);
 else console.warn('没有 build/preview.png，主题包里不会有预览图');

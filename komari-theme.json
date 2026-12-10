@@ -8,7 +8,7 @@
     "zh-CN": "旅行手账风格的 Komari 主题：世界地图点亮有服务器的地区，节点是带城市地标的登机牌，掀开卷角看概况，再进节点的护照页看历史图表。",
     "en": "A travel-journal Komari theme: a world map that lights up where your servers are, boarding-pass node cards with city landmarks, a peel-back overview and a passport-style detail page."
   },
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "begonia599",
   "url": "https://github.com/begonia599/MyKomari",
   "preview": "preview.png",

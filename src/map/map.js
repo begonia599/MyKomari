@@ -65,7 +65,20 @@ const WorldMap = (() => {
     return d;
   }
 
-  function showTip(evt, html) {
+  // 提示框：显示期间定时确认鼠标下面还是同一个国家，不是就收起。
+  // 不依赖 pointerleave：页面滚动、地图重画、浏览器补发的鼠标事件都可能让它收不到
+  let tipCode = null, tipNode = null, tipTimer = 0;
+  const pos = { x: -1, y: -1 };
+  addEventListener('pointermove', (e) => { pos.x = e.clientX; pos.y = e.clientY; }, { passive: true, capture: true });
+  function stillOver() {
+    if (pos.x < 0) return false;
+    const hit = document.elementFromPoint(pos.x, pos.y);
+    return !!(hit && tipNode && (hit === tipNode || (hit.closest && hit.closest('[data-code]') === tipNode)) && tipNode.isConnected);
+  }
+  function showTip(evt, html, code, node) {
+    pos.x = evt.clientX; pos.y = evt.clientY;
+    tipCode = code; tipNode = node;
+    if (!stillOver()) return hideTip();
     if (!tipEl) {
       tipEl = document.createElement('div');
       tipEl.className = 'wm-tip';
@@ -78,12 +91,19 @@ const WorldMap = (() => {
     if (x + r.width > innerWidth - 8) x = evt.clientX - r.width - pad;
     if (y + r.height > innerHeight - 8) y = evt.clientY - r.height - pad;
     tipEl.style.transform = `translate(${x}px, ${y}px)`;
+    if (!tipTimer) tipTimer = setInterval(() => { if (!stillOver()) hideTip(); }, 150);
   }
-  const hideTip = () => tipEl && (tipEl.hidden = true);
-  // 滚动时鼠标没动，浏览器不会发 pointerleave；切走窗口、触屏点一下也一样。统一收起
-  addEventListener('scroll', hideTip, { passive: true, capture: true });
+  function hideTip() {
+    if (tipEl) tipEl.hidden = true;
+    tipCode = tipNode = null;
+    clearInterval(tipTimer); tipTimer = 0;
+  }
+  // 滚动、切走窗口时立刻收起，滚动停下后再按鼠标实际位置确认一次
+  let settle = 0;
+  addEventListener('scroll', () => { hideTip(); clearTimeout(settle); settle = setTimeout(() => { if (!stillOver()) hideTip(); }, 120); }, { passive: true, capture: true });
   addEventListener('blur', hideTip);
   document.addEventListener('visibilitychange', hideTip);
+  document.documentElement.addEventListener('pointerleave', hideTip);
 
   function defaultTip(code, info) {
     const head = `<b>${flagOf(code)} ${regionName(code)}</b>`;
@@ -109,7 +129,7 @@ const WorldMap = (() => {
 
     const bind = (node, code) => {
       node.dataset.code = code;
-      node.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') showTip(e, tip(code, regions[code])); });
+      node.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') showTip(e, tip(code, regions[code]), code, node); });
       node.addEventListener('pointerleave', hideTip);
       node.addEventListener('click', () => opt.onSelect && opt.onSelect(regions[code]?.total ? (opt.selected === code ? null : code) : null));
     };
