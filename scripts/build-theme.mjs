@@ -45,8 +45,10 @@ for (const [n, s] of [['js', js], ['css', css]]) if (/<\/(head|body)>/i.test(s))
 fs.writeFileSync(`${out}/dist/index.html`, html);
 
 fs.writeFileSync(`${out}/komari-theme.json`, JSON.stringify(manifest, null, 2) + '\n');
-if (fs.existsSync('build/preview.png')) fs.copyFileSync('build/preview.png', `${out}/preview.png`);
-else console.warn('没有 build/preview.png，主题包里不会有预览图');
+// 预览图：优先用刚截的 build/preview.png，没有就用仓库里存的 assets/preview.png
+const shot = ['build/preview.png', 'assets/preview.png'].find((f) => fs.existsSync(f));
+if (shot) fs.copyFileSync(shot, `${out}/preview.png`);
+else console.warn('没有预览图，主题包里不会有 preview.png');
 
 const zip = `build/${manifest.short}-${manifest.version}.zip`;
 fs.rmSync(zip, { force: true });
