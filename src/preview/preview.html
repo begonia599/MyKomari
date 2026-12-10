@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Komari 点亮地图预览</title>
+<meta name="claude:search" content="A preview of a world map for a server monitoring page, where countries that host a server light up like collected achievements. Switch between a filled map and a dot-matrix map, light and dark, add sample servers or take one offline, and watch region chips, continent progress bars and achievement badges update.">
+<style>
+/* VOICE  everyday collecting: calm monitoring panel, with the pleasure of a stamp album
+   IDEA   a travel stamp album: every country that hosts a server is a stamp collected
+   PICTURE the world map itself, full width, lit countries plus pulsing markers
+   COLOUR  neutral panel, grey-lavender land, one green that lights things up, amber and red for trouble
+   TYPE    system Chinese sans (PingFang / YaHei), tabular figures
+   LAYOUT  title + figures row, controls, map full width, chips; then continents beside achievements; stacks on phones */
+@font-face { font-family: "Twemoji Country Flags"; unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E007F; src: url(data:font/woff2;base64,__FLAGFONT__) format("woff2"); font-display: swap; }
+:root { color-scheme: light dark;
+  --bg: light-dark(#f4f4f6, #0c0e13); --panel: light-dark(#ffffff, #151821); --ink: light-dark(#1b1d23, #e8eaf0); --muted: light-dark(#6b7080, #8b92a3);
+  --line: light-dark(#e6e6ec, #252a36); --land: light-dark(#dedde6, #262b37); --land-hover: light-dark(#cfcdd9, #323848);
+  --accent: #2ea56f; --warn: #e3a13a; --down: #e5534b; --chip: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 "Twemoji Country Flags", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; overflow-x: clip; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px max(16px, 3vw) 48px; }
+.note { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.hero { padding: 20px 22px 18px; }
+.hero-top { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }
+h1 { margin: 0; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.1; letter-spacing: -.01em; font-weight: 700; text-wrap: balance; }
+h1 b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.figs { display: flex; gap: 26px; flex-wrap: wrap; }
+.fig-n { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.2; }
+.fig-n small { font-size: 14px; color: var(--muted); font-weight: 500; }
+.fig-l { font-size: 13px; color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 0 0 14px; }
+.seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+.seg button, .btn { font: inherit; font-size: 14px; color: var(--ink); background: transparent; border: 0; border-radius: 7px; padding: 0 12px; min-height: 34px; cursor: pointer; }
+.seg button[aria-pressed=true] { background: var(--panel); box-shadow: 0 1px 3px rgb(0 0 0 / .12); font-weight: 600; }
+.btn { border: 1px solid var(--line); background: var(--panel); }
+.btn:hover, .seg button:hover { background: color-mix(in srgb, var(--ink) 6%, var(--panel)); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#swatches { display: inline-flex; align-items: center; gap: 6px; }
+.ctl-l { font-size: 13px; color: var(--muted); margin-right: 6px; }
+.sw { width: 26px; height: 26px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--line); }
+.sw[aria-pressed=true] { box-shadow: 0 0 0 2px var(--ink); }
+.map-box { padding: 4px 0 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; color: var(--ink); background: var(--chip); border: 1px solid transparent; border-radius: 999px; padding: 3px 12px 3px 9px; min-height: 32px; cursor: pointer; white-space: nowrap; }
+.chip .n { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 600; }
+.chip.is-partial { background: color-mix(in srgb, var(--warn) 16%, var(--panel)); }
+.chip.is-partial .n { color: color-mix(in srgb, var(--warn) 70%, var(--ink)); }
+.chip.is-down { background: color-mix(in srgb, var(--down) 14%, var(--panel)); }
+.chip.is-down .n { color: var(--down); }
+.chip[aria-pressed=true] { border-color: var(--ink); }
+.flag { font-size: 17px; line-height: 1; }
+.grid2 { display: grid; gap: 16px; margin-top: 16px; }
+.sec { padding: 18px 20px; }
+h2 { margin: 0 0 12px; font-size: 17px; font-weight: 650; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+h2 span { font-size: 13px; color: var(--muted); font-weight: 500; }
+.cont { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.ct { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 8px; padding: 10px 12px; border-radius: 10px; background: var(--bg); }
+.ct .bar { grid-column: 1 / -1; }
+.ct b { font-weight: 600; font-size: 14px; }
+.cont .bar { height: 8px; border-radius: 99px; background: var(--land); overflow: hidden; }
+.cont .bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s; }
+.cont .v { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.cont .off { opacity: .45; }
+.ach { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
+.badge { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 2px 10px; align-items: center; padding: 10px; border-radius: 10px; border: 1px solid var(--line); }
+.badge .ic { grid-row: span 2; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; background: var(--chip); }
+.badge b { font-size: 14px; font-weight: 600; line-height: 1.25; }
+.badge small { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.badge.no .ic { background: var(--land); filter: grayscale(1); opacity: .55; }
+.badge.no b { color: var(--muted); }
+.badge.got { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.badge.new { animation: pop .6s ease-out; }
+@keyframes pop { 0% { transform: scale(.9); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .badge.new { animation: none; } }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 14px; box-shadow: 0 8px 24px rgb(0 0 0 / .2); z-index: 60; }
+@media (max-width: 760px) { .hero, .sec { padding: 16px 14px; } .cont { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ach { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .badge { grid-template-columns: 32px minmax(0, 1fr); } .badge .ic { width: 32px; height: 32px; font-size: 16px; } }
+/*__MAPCSS__*/
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="note">主题地图预览 · 以下服务器均为演示数据，按你截图里的 13 台机器摆放</p>
+  <section class="panel hero">
+    <div class="hero-top">
+      <h1>已点亮 <b id="nLit">0</b> 个地区</h1>
+      <div class="figs">
+        <div><div class="fig-n" id="fOnline">0</div><div class="fig-l">服务器在线</div></div>
+        <div><div class="fig-n" id="fCollect">0</div><div class="fig-l">收集进度</div></div>
+        <div><div class="fig-n" id="fAch">0</div><div class="fig-l">成就</div></div>
+      </div>
+    </div>
+    <div class="controls">
+      <span><span class="ctl-l">样式</span><span class="seg" id="segStyle"><button data-v="fill" aria-pressed="true">色块</button><button data-v="dots" aria-pressed="false">点阵</button></span></span>
+      <span><span class="ctl-l">底色</span><span class="seg" id="segTheme"><button data-v="light">浅色</button><button data-v="dark">深色</button></span></span>
+      <span id="swatches"><span class="ctl-l">点亮色</span></span>
+      <span><span class="ctl-l">演示</span>
+        <button class="btn" id="bAdd">+ 随机地区</button>
+        <button class="btn" id="bOff">随机离线一台</button>
+        <button class="btn" id="bReset">重置</button></span>
+    </div>
+    <div class="map-box"><div id="map"></div></div>
+    <div class="chips" id="chips"></div>
+  </section>
+  <div class="grid2">
+    <section class="panel sec"><h2>大洲进度 <span id="contSum"></span></h2><div class="cont" id="conts"></div></section>
+    <section class="panel sec"><h2>成就 <span id="achSum"></span></h2><div class="ach" id="ach"></div></section>
+  </div>
+</div>
+<script>
+/*__JS__*/
+</script>
+<script>
+{
+  const INITIAL = { US: 4, JP: 2, FR: 1, HK: 1, AU: 1, CA: 1, DE: 1, CN: 1, KR: 1 };
+  const POOL = ['SG', 'TW', 'MO', 'GB', 'NL', 'BR', 'ZA', 'IN', 'RU', 'AR', 'NZ', 'SE', 'TR', 'AE', 'MX', 'KP', 'IS', 'EG', 'CL', 'ID', 'VN', 'TH', 'PL', 'IT', 'ES', 'NG', 'KE'];
+  const ACCENTS = [['#2ea56f', '翠绿'], ['#e85d75', '海棠'], ['#3b82f6', '天青'], ['#e8a33a', '琥珀'], ['#8b6cf0', '紫藤']];
+  let regions, style = 'fill', selected = null, prevGot = null;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const $ = (id) => document.getElementById(id);
+
+  function reset() {
+    regions = {};
+    for (const [k, n] of Object.entries(INITIAL)) regions[k] = { total: n, online: n };
+    selected = null;
+  }
+
+  function toast(msg) {
+    const t = document.createElement('div');
+    t.className = 'toast'; t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2600);
+  }
+
+  function draw() {
+    const codes = Object.keys(regions).filter((k) => regions[k].total).sort((a, b) => regions[b].total - regions[a].total || a.localeCompare(b));
+    const total = codes.reduce((s, k) => s + regions[k].total, 0);
+    const online = codes.reduce((s, k) => s + regions[k].online, 0);
+    const all = Object.keys(WORLD.names).length;
+    $('nLit').textContent = codes.length;
+    $('fOnline').innerHTML = `${online}<small> / ${total}</small>`;
+    $('fCollect').innerHTML = `${codes.length}<small> / ${all}</small>`;
+
+    WorldMap.render($('map'), { regions, style, selected, onSelect: (c) => { selected = c; draw(); } });
+
+    $('chips').innerHTML = codes.map((k) => {
+      const st = WorldMap.stateOf(regions[k]);
+      const r = regions[k];
+      const n = r.online < r.total ? `${r.online}/${r.total}` : `×${r.total}`;
+      return `<button class="chip is-${st}" data-c="${k}" aria-pressed="${selected === k}"><span class="flag">${WorldMap.flagOf(k)}</span>${esc(WorldMap.regionName(k))}<span class="n">${n}</span></button>`;
+    }).join('');
+
+    const cs = Achievements.continentStats(regions);
+    const litC = Object.values(cs).filter((c) => c.lit).length;
+    $('contSum').textContent = `${litC} / 6 个大洲`;
+    $('conts').innerHTML = Object.values(cs).map((c) => {
+      const p = c.total ? (c.lit / c.total) * 100 : 0;
+      return `<div class="ct"><span class="${c.lit ? '' : 'off'}">${c.icon}</span><b class="${c.lit ? '' : 'off'}">${c.name}</b><span class="v">${c.lit} / ${c.total}</span><span class="bar"><i style="width:${Math.max(p, c.lit ? 3 : 0)}%"></i></span></div>`;
+    }).join('');
+
+    const list = Achievements.evaluate(regions);
+    const got = new Set(list.filter((a) => a.got).map((a) => a.id));
+    const shown = list.filter((a) => !a.hidden || a.got);
+    $('fAch').innerHTML = `${got.size}<small> / ${list.length}</small>`;
+    $('achSum').textContent = `已解锁 ${got.size} 个 · 另有隐藏成就`;
+    $('ach').innerHTML = shown.map((a) => {
+      const isNew = prevGot && a.got && !prevGot.has(a.id);
+      const sub = a.got ? a.desc : (a.progress[1] > 1 ? `${a.desc}（${a.progress[0]}/${a.progress[1]}）` : a.desc);
+      return `<div class="badge ${a.got ? 'got' : 'no'} ${isNew ? 'new' : ''}" title="${esc(a.desc)}"><span class="ic">${a.icon}</span><b>${esc(a.name)}</b><small>${esc(sub)}</small></div>`;
+    }).join('') + (list.some((a) => a.hidden && !a.got) ? `<div class="badge no"><span class="ic">❔</span><b>？？？</b><small>隐藏成就</small></div>` : '');
+    if (prevGot) for (const a of list) if (a.got && !prevGot.has(a.id)) toast(`${a.icon} 解锁成就「${a.name}」`);
+    prevGot = got;
+  }
+
+  $('chips').addEventListener('click', (e) => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    selected = selected === b.dataset.c ? null : b.dataset.c;
+    draw();
+  });
+  $('segStyle').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    style = b.dataset.v;
+    for (const x of $('segStyle').children) x.setAttribute('aria-pressed', x === b);
+    draw();
+  });
+  function setTheme(v) {
+    document.documentElement.dataset.theme = v;
+    for (const x of $('segTheme').children) x.setAttribute('aria-pressed', x.dataset.v === v);
+  }
+  $('segTheme').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setTheme(b.dataset.v); });
+  const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  setTheme(cur);
+
+  $('swatches').insertAdjacentHTML('beforeend', ACCENTS.map(([c, n], i) => `<button class="sw" style="background:${c}" title="${n}" aria-label="${n}" aria-pressed="${i === 0}" data-c="${c}"></button>`).join(' '));
+  $('swatches').addEventListener('click', (e) => {
+    const b = e.target.closest('.sw'); if (!b) return;
+    document.documentElement.style.setProperty('--accent', b.dataset.c);
+    for (const x of $('swatches').querySelectorAll('.sw')) x.setAttribute('aria-pressed', x === b);
+  });
+
+  $('bAdd').addEventListener('click', () => {
+    const left = POOL.filter((c) => !regions[c]);
+    if (!left.length) return toast('演示地区已经全部点亮了');
+    const c = left[Math.floor(Math.random() * left.length)];
+    regions[c] = { total: 1, online: 1 };
+    selected = null;
+    toast(`${WorldMap.flagOf(c)} 新点亮：${WorldMap.regionName(c)}`);
+    draw();
+  });
+  $('bOff').addEventListener('click', () => {
+    const up = Object.keys(regions).filter((c) => regions[c].online > 0);
+    if (!up.length) return;
+    const c = up[Math.floor(Math.random() * up.length)];
+    regions[c].online--;
+    toast(`${WorldMap.flagOf(c)} ${WorldMap.regionName(c)} 有一台服务器离线了`);
+    draw();
+  });
+  $('bReset').addEventListener('click', () => { prevGot = null; reset(); draw(); });
+
+  reset();
+  draw();
+}
+</script>
+</body>
+</html>

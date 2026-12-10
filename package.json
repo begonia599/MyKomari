@@ -1,0 +1,18 @@
+{
+  "name": "komari-theme-begonia",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "map": "node scripts/build-map.mjs",
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "country-flag-emoji-polyfill": "^0.1.10",
+    "d3-geo": "^3.1.2",
+    "d3-geo-projection": "^4.0.1",
+    "i18n-iso-countries": "^7.14.0",
+    "polygon-clipping": "^0.15.7",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  }
+}

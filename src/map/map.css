@@ -1,0 +1,45 @@
+/* 世界地图组件样式。颜色由外层变量控制：
+   --accent 点亮色  --land 未点亮陆地  --warn 部分离线  --down 全部离线  --panel 背景 */
+.wm { position: relative; width: 100%; aspect-ratio: 1000 / 489; }
+.wm-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.wm-c { fill: var(--land); stroke: var(--panel); stroke-width: .6; stroke-linejoin: round; transition: fill .25s, opacity .25s; }
+.wm-c.is-lit { fill: var(--accent); }
+.wm-c.is-partial { fill: var(--warn); }
+.wm-c.is-down { fill: var(--down); }
+.wm-c.is-lit, .wm-c.is-partial, .wm-c.is-down { cursor: pointer; }
+.wm-c:hover { fill: var(--land-hover); }
+.wm-c.is-lit:hover { fill: color-mix(in srgb, var(--accent) 82%, var(--ink)); }
+.wm-c.is-dim { opacity: .45; }
+.wm-c.is-sel { stroke: var(--ink); stroke-width: 1.2; }
+
+/* 点阵：每个国家是一条由 h0 线段组成的 path，靠圆头描边画成圆点 */
+.wm[data-style="dots"] .wm-c { fill: none; stroke: var(--land); stroke-width: 3.6; stroke-linecap: round; }
+.wm[data-style="dots"] .wm-c:hover { stroke: var(--land-hover); }
+.wm[data-style="dots"] .wm-c.is-lit { stroke: var(--accent); }
+.wm[data-style="dots"] .wm-c.is-lit:hover { stroke: color-mix(in srgb, var(--accent) 82%, var(--ink)); }
+.wm[data-style="dots"] .wm-c.is-partial { stroke: var(--warn); }
+.wm[data-style="dots"] .wm-c.is-down { stroke: var(--down); }
+.wm[data-style="dots"] .wm-c.is-sel { stroke-width: 4.6; }
+
+/* 标记点 */
+.wm-mark { cursor: pointer; }
+.wm-mark .wm-dot { fill: #fff; stroke: var(--accent); stroke-width: 1.6; }
+.wm-mark.is-small .wm-dot { fill: var(--accent); stroke: #fff; stroke-width: 1.4; }
+.wm-mark.is-partial .wm-dot { stroke: var(--warn); }
+.wm-mark.is-partial.is-small .wm-dot { fill: var(--warn); }
+.wm-mark.is-down .wm-dot { stroke: var(--down); }
+.wm-mark.is-down.is-small .wm-dot { fill: var(--down); }
+.wm-mark .wm-pulse { fill: none; stroke: var(--accent); stroke-width: 1.4; transform-box: fill-box; transform-origin: center; animation: wm-pulse 2.6s ease-out infinite; }
+.wm-mark.is-partial .wm-pulse { stroke: var(--warn); }
+.wm-mark.is-down .wm-pulse { stroke: var(--down); animation-duration: 1.2s; }
+.wm-mark.is-dim { opacity: .35; }
+.wm-mark .wm-hit { fill: transparent; }
+@keyframes wm-pulse { 0% { transform: scale(.8); opacity: .9; } 100% { transform: scale(3.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wm-mark .wm-pulse { animation: none; opacity: 0; } }
+
+/* 悬停提示 */
+.wm-tip { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; display: grid; gap: 2px; padding: 8px 11px; border-radius: 8px; background: var(--ink); color: var(--bg); font-size: 13px; line-height: 1.4; box-shadow: 0 6px 20px rgb(0 0 0 / .18); white-space: nowrap; }
+.wm-tip b { font-weight: 600; font-size: 14px; }
+.wm-tip-sub { opacity: .75; }
+.wm-tip em { font-style: normal; color: var(--down); opacity: 1; }
