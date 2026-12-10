@@ -1,0 +1,57 @@
+# komari-theme.json 的版本号变了，就自动打包并发布 Release。
+# Komari 后台的「更新主题」会下载最新 Release 的第一个附件，所以附件只放主题 zip。
+name: Release theme
+
+on:
+  push:
+    branches: [main, master, claude/fervent-turing-mq9hf4]
+    paths: [komari-theme.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: v
+        run: echo "version=$(node -p "require('./komari-theme.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Skip if already released
+        id: chk
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          if gh release view "v$V" >/dev/null 2>&1; then
+            echo "v$V 已经发布过，跳过"
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.chk.outputs.skip != '1'
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Build theme
+        if: steps.chk.outputs.skip != '1'
+        run: |
+          npm ci
+          node scripts/build-theme.mjs
+
+      - name: Publish release
+        if: steps.chk.outputs.skip != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          # 从 CHANGELOG.md 里取这个版本的那一节，没有就用默认说明
+          awk -v v="## $V" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Begonia $V" > notes.md
+          printf '\n安装：Komari 后台 → 主题管理 → 上传 `Begonia-%s.zip`。已经装过的话，直接点「更新主题」。\n' "$V" >> notes.md
+          gh release create "v$V" "build/Begonia-$V.zip" --title "Begonia $V" --notes-file notes.md --target "$GITHUB_SHA"
