@@ -146,5 +146,32 @@ const Places = (() => {
     return 'night';
   }
 
-  return { match, localTime, phase, CITIES };
+  function byCode(code) {
+    const c = String(code || '').trim().toUpperCase();
+    return CITIES.find((x) => x.code === c) || null;
+  }
+
+  /** 访客所在地：按浏览器时区找一个代表城市（Asia/Shanghai → 上海） */
+  function origin() {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      return CITIES.find((c) => c.tz === tz) || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /** 后台「手动指定城市」：每行一条，「节点名称 = 城市代码」，例如「VPS-1 = LAX」 */
+  function parseOverrides(text) {
+    const map = {};
+    for (const line of String(text || '').split(/\r?\n/)) {
+      const m = line.split(/[=＝:：]/);
+      if (m.length < 2) continue;
+      const name = m[0].trim(), code = m.slice(1).join('').trim().toUpperCase();
+      if (name && byCode(code)) map[name] = code;
+    }
+    return map;
+  }
+
+  return { match, localTime, phase, byCode, origin, parseOverrides, CITIES };
 })();

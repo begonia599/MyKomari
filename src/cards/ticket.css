@@ -1,0 +1,95 @@
+/* 机票卡片。依赖外层变量：--bg --panel --ink --ink2 --muted --line --accent --warn --down --track */
+.tickets { --tk-back: #efe8dc; --tk-back2: #d9cfbf; --tk-hl: #fbf8f2; }
+:root[data-theme=dark] .tickets { --tk-back: #46443f; --tk-back2: #34322f; --tk-hl: #5a5751; }
+.tickets { display: grid; grid-template-columns: repeat(auto-fill, minmax(296px, 1fr)); gap: 16px; }
+.tc { position: relative; display: grid; isolation: isolate; }
+.tc > .tk, .tc > .uv { grid-area: 1 / 1; }
+.tc.lift { z-index: 5; }
+
+/* —— 票面 —— */
+.tk { display: flex; flex-direction: column; position: relative; z-index: 2; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; cursor: pointer; }
+.tk-sc { flex: 1 0 104px; position: relative; overflow: hidden; min-height: 104px; padding: 13px 16px 0; border-radius: 13px 13px 0 0; color: var(--ink); --sky1: #f6eadb; --sky2: #fbf5ec; --lmf: #faf2e7; --lmc: #4a463f;
+  background: linear-gradient(180deg, var(--sky1), var(--sky2)); border-bottom: 1px solid color-mix(in srgb, var(--lmc) 30%, transparent); }
+.tk-sc.ph-dawn, .tk-sc.ph-dusk { --sky1: #f4d6c2; --sky2: #fae9dc; --lmf: #f8e4d6; --lmc: #5a4438; }
+.tk-sc.ph-night { --sky1: #2c2b3a; --sky2: #3d3a52; --lmf: #373548; --lmc: #d9d4ec; color: #f4f1fb; }
+:root[data-theme=dark] .tk-sc.ph-day { --sky1: #3b3631; --sky2: #34302c; --lmf: #36322e; --lmc: #d8cfc2; color: var(--ink); }
+:root[data-theme=dark] .tk-sc.ph-dawn, :root[data-theme=dark] .tk-sc.ph-dusk { --sky1: #4a3830; --sky2: #3b302b; --lmf: #3f322c; --lmc: #e6cdbd; }
+:root[data-theme=dark] .tk-sc.ph-night { --sky1: #1b1a24; --sky2: #26243a; --lmf: #232133; }
+.tk-lbl { font-size: 12px; opacity: .7; letter-spacing: .02em; }
+.tk-code { font-size: 36px; line-height: 1.05; letter-spacing: .03em; margin-top: 2px; }
+.tk-city { font-size: 12.5px; opacity: .75; margin-top: 3px; white-space: nowrap; }
+.tk-sc .lm { position: absolute; right: 6px; bottom: -1px; width: 168px; height: 84px; color: var(--lmc); fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
+.lm .f { fill: var(--lmf); }
+.lm .s { fill: currentColor; opacity: .16; stroke: none; }
+.lm .t { stroke-width: .8; }
+.lm text { fill: currentColor; stroke: none; font: 700 7px/1 system-ui, sans-serif; letter-spacing: 1.4px; }
+.tk-sky { position: absolute; right: 152px; top: 16px; width: 18px; height: 18px; }
+.ph-day .tk-sky { border-radius: 50%; background: #e7a948; box-shadow: 0 0 0 5px color-mix(in srgb, #e7a948 18%, transparent); }
+.ph-dawn .tk-sky, .ph-dusk .tk-sky { top: 40px; border-radius: 50%; background: #e48b5c; box-shadow: 0 0 0 6px color-mix(in srgb, #e48b5c 18%, transparent); }
+.ph-night .tk-sky { border-radius: 50%; background: transparent; box-shadow: 5px -3px 0 0 #f1e9c9; }
+.tk-stars { position: absolute; inset: 0; pointer-events: none; display: none; }
+.ph-night .tk-stars { display: block; }
+.tk-stars i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: .7; }
+
+.tk-bd { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, .95fr); gap: 9px 10px; padding: 12px 16px 13px; }
+.tk-bd .span2 { grid-column: span 2; }
+.tk-f > span { display: block; font-size: 12px; color: var(--muted); line-height: 1.3; }
+.tk-f b { display: block; font-size: 13.5px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.tk-f b.name { font-weight: 600; }
+.tk-st { display: inline-flex !important; align-items: center; gap: 6px; }
+.tk-st i { width: 7px; height: 7px; border-radius: 50%; background: #5a9e6f; flex: none; }
+.tk-st.late i { background: var(--warn); }
+.tk-st.cancel { color: var(--down) !important; }
+.tk-st.cancel i { background: var(--down); }
+
+.tk-tear { position: relative; height: 0; }
+.tk-tear i { position: absolute; left: 16px; right: 16px; top: -1px; border-top: 1.5px dashed var(--line); }
+.tk-tear::before, .tk-tear::after { content: ""; position: absolute; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); box-sizing: border-box; }
+.tk-tear::before { left: -10px; clip-path: inset(0 0 0 8px); }
+.tk-tear::after { right: -10px; clip-path: inset(0 8px 0 0); }
+.tk-stub { display: grid; grid-template-columns: 2.5em minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 11px 58px 13px 16px; font-size: 12.5px; color: var(--muted); }
+.tk-stub b { font-weight: 500; color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tk-stub .net { grid-column: 1 / -1; display: flex; gap: 14px; white-space: nowrap; }
+.spark { display: block; width: 100%; height: 20px; overflow: visible; }
+.spark path { vector-effect: non-scaling-stroke; }
+.spark .l { fill: none; stroke: var(--ink2); stroke-width: 1.4; stroke-linejoin: round; }
+.spark .a { fill: var(--ink2); opacity: .07; }
+.spark.hi .l { stroke: var(--warn); }
+.spark.hi .a { fill: var(--warn); opacity: .14; }
+.off .tk-stub > :not(.net), .off .tk-stub .net { opacity: .4; }
+
+.tk-stamp { position: absolute; left: 50%; top: 112px; transform: translateX(-30%) rotate(-10deg); padding: 3px 14px 4px; border: 3px double var(--down); border-radius: 6px; color: var(--down); text-align: center; line-height: 1.15; background: color-mix(in srgb, var(--panel) 72%, transparent); pointer-events: none; }
+.tk-stamp b { display: block; font-size: 19px; font-weight: 600; letter-spacing: .25em; margin-right: -.25em; }
+.tk-stamp small { font-size: 11.5px; font-variant-numeric: tabular-nums; }
+
+/* —— 卷角 —— */
+.tk-curl { position: absolute; right: 0; bottom: 0; z-index: 4; width: 58px; height: 58px; border: 0; padding: 0; background: transparent; cursor: grab; touch-action: none; border-radius: 0 0 14px 0; }
+.tk-curl:active { cursor: grabbing; }
+.tk-curl:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+.tc.open .tk-curl { display: none; }
+.flapw { position: absolute; inset: 0; z-index: 3; pointer-events: none; filter: drop-shadow(-3px -3px 5px rgb(0 0 0 / .16)); }
+.flap { position: absolute; }
+
+/* —— 概况（票面下面那张） —— */
+.uv { position: relative; z-index: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+.uv-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.uv-h h4 { margin: 0; font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.uv-h p { margin: 1px 0 0; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.uv-back { flex: none; display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); background: var(--panel); color: var(--ink2); border-radius: 8px; padding: 0 10px; min-height: 30px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.uv-back:hover { background: var(--bg); }
+.uv-back svg { width: 14px; height: 14px; }
+.uv-m { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) auto; gap: 7px 10px; align-items: center; }
+.uv-m span { color: var(--muted); }
+.uv-m b { font-weight: 500; text-align: right; color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 12.5px; }
+.bar { height: 5px; border-radius: 9px; background: var(--track); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 9px; background: var(--ink2); opacity: .75; transition: width .6s ease; }
+.bar i.hi { background: var(--warn); opacity: 1; }
+.bar i.max { background: var(--down); opacity: 1; }
+.uv-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+.uv-kv div { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
+.uv-kv span { color: var(--muted); }
+.uv-kv b { font-weight: 500; color: var(--ink2); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+.uv-bill { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.uv-bill .soon { color: var(--warn); }
+
+@media (max-width: 600px) { .tickets { grid-template-columns: minmax(0, 1fr); } }
