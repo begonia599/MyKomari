@@ -1,7 +1,8 @@
 /* 节点详情页：目的地横幅 + 实时仪表 + 护照资料页 + 有效期/出勤 + 历史图表。
  * 依赖 Places、Landmarks、WorldMap、Charts。
  *
- * const d = Detail.mount(container, { node, nodes, source, origin, onPick, onBack })
+ * const d = Detail.mount(container, { node, nodes, source, origin, onPick, onBack, maxHours })
+ *   maxHours 记录保留时长（小时），超出的时间范围按钮不显示
  *   d.update(node, nodes)   实时数据刷新
  *   d.destroy()
  * source: {
@@ -37,7 +38,7 @@ const Detail = (() => {
 
   function mount(root, opt) {
     let { node, nodes } = opt;
-    const place = opt.place || Places.match(node.name, node.region);
+    const place = opt.place || (node.city && Places.byCode(node.city)) || Places.match(node.name, node.region);
     const rn = WorldMap.regionName(node.region);
     const cityLine = place && place.city && place.city !== rn ? `${place.city} · ${rn}` : rn;
     const lmCode = place ? (place.city ? place.code : place.landmark || '_') : '_';
@@ -72,7 +73,7 @@ const Detail = (() => {
           <section class="dt-charts">
             <div class="dt-ctl">
               <div class="tabs" data-k="tabs"><button class="tab" data-t="load" aria-pressed="true">负载</button><button class="tab" data-t="ping" aria-pressed="false">延迟</button></div>
-              <div class="tabs" data-k="ranges">${RANGES.map(([l, h]) => `<button class="tab" data-h="${h}" aria-pressed="${h === 0}">${l}</button>`).join('')}</div>
+              <div class="tabs" data-k="ranges">${RANGES.filter(([, h]) => !opt.maxHours || h <= opt.maxHours).map(([l, h]) => `<button class="tab" data-h="${h}" aria-pressed="${h === 0}">${l}</button>`).join('')}</div>
             </div>
             <div class="dt-grid" data-k="grid"></div>
           </section>
@@ -136,7 +137,7 @@ const Detail = (() => {
         tile('网速', `${fmtB(n.down).replace(' ', '<em>')}/s</em>`, `↑ ${fmtB(n.up)}/s`),
         tile('负载', (+l[0] || 0).toFixed(2), l.slice(1).map((v) => (+v).toFixed(2)).join(' · ') || '—'),
         tile('连接', `${n.tcp ?? 0}`, `UDP ${n.udp ?? 0} · 进程 ${n.procs ?? '—'}`),
-        tile('运行', fmtUpLong(n.uptime).replace(/ (天|时|分)/g, '<em>$1</em>'), `本月 ↑${fmtB(n.monthUp)} ↓${fmtB(n.monthDown)}`),
+        tile('运行', fmtUpLong(n.uptime).replace(/ (天|时|分)/g, '<em>$1</em>'), `流量 ↑${fmtB(n.monthUp)} ↓${fmtB(n.monthDown)}`),
       ].join('') : `<div class="tile wide"><span>状态</span><b class="serif">离线</b><small>${esc(n.offAt ? n.offAt + ' 起失去联系' : '暂时联系不上这台机器')}</small></div>`;
 
       // 实时图表的数据来自页面打开后的实时推送

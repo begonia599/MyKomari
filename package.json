@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "map": "node scripts/build-map.mjs",
-    "build": "node scripts/build.mjs"
+    "preview": "node scripts/build-preview.mjs",
+    "theme": "node scripts/build-theme.mjs",
+    "mock": "node scripts/mock-komari.cjs"
   },
   "devDependencies": {
     "@fontsource/source-serif-4": "^5.3.2",
@@ -14,6 +16,7 @@
     "i18n-iso-countries": "^7.14.0",
     "polygon-clipping": "^0.15.7",
     "topojson-client": "^3.1.0",
-    "world-atlas": "^2.0.2"
+    "world-atlas": "^2.0.2",
+    "ws": "^8.23.2"
   }
 }

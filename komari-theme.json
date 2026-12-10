@@ -5,8 +5,8 @@
   },
   "short": "Begonia",
   "description": {
-    "zh-CN": "简洁、信息密度高的 Komari 主题：实时卡片/列表视图、分组筛选、节点详情历史图表，零外部依赖。",
-    "en": "A clean, dense Komari theme with live card/list views, group filters and detailed history charts. No external dependencies."
+    "zh-CN": "旅行手账风格的 Komari 主题：世界地图点亮有服务器的地区，节点是带城市地标的登机牌，掀开卷角看概况，再进节点的护照页看历史图表。",
+    "en": "A travel-journal Komari theme: a world map that lights up where your servers are, boarding-pass node cards with city landmarks, a peel-back overview and a passport-style detail page."
   },
   "version": "1.0.0",
   "author": "begonia599",
@@ -19,61 +19,59 @@
       "en": "Begonia Settings"
     },
     "data": [
-      { "type": "title", "name": "外观" },
+      { "type": "title", "name": { "zh-CN": "外观", "en": "Appearance" } },
       {
-        "key": "accent",
-        "name": "强调色",
-        "type": "select",
-        "options": "海棠红,天青,松绿,琥珀,紫藤",
-        "default": "海棠红"
-      },
-      {
-        "key": "defaultView",
-        "name": "首页默认视图",
-        "type": "select",
-        "options": "卡片,列表",
-        "default": "卡片",
-        "help": "访客在页面上切换后会记住自己的选择"
-      },
-      {
-        "key": "backgroundImage",
-        "name": "背景图片 URL",
+        "key": "brandName",
+        "name": { "zh-CN": "左上角名称", "en": "Brand name" },
         "type": "string",
         "default": "",
-        "help": "留空则使用纯色背景"
+        "help": { "zh-CN": "留空则使用站点名称", "en": "Leave empty to use the site name" }
       },
-      { "type": "title", "name": "节点显示" },
       {
-        "key": "offlinePosition",
-        "name": "离线节点位置",
+        "key": "mapStyle",
+        "name": { "zh-CN": "地图样式", "en": "Map style" },
         "type": "select",
-        "options": "末尾,原位,开头",
-        "default": "末尾"
+        "options": "色块,点阵",
+        "default": "色块"
+      },
+      {
+        "key": "defaultFace",
+        "name": { "zh-CN": "节点默认显示", "en": "Default card face" },
+        "type": "select",
+        "options": "机票,概况",
+        "default": "机票",
+        "help": { "zh-CN": "访客在页面上切换后会记住自己的选择", "en": "Visitors' own choice is remembered" }
+      },
+      { "type": "title", "name": { "zh-CN": "节点", "en": "Nodes" } },
+      {
+        "key": "cityOverrides",
+        "name": { "zh-CN": "手动指定城市", "en": "City overrides" },
+        "type": "textbox",
+        "default": "",
+        "help": {
+          "zh-CN": "主题会从节点名里认城市（如「东京」「LAX」「凤凰城」），认不出或认错时在这里指定。每行一个：节点名称 = 城市代码，例如「加拿大NAT = YVR」。常用代码：LAX SJC SEA PHX DFW NYC YYZ YVR TYO OSA HKG TPE SEL SIN SHA HGH FRA AMS LON PAR SYD MEL，完整列表见主题主页。",
+          "en": "The theme guesses the city from the node name. Override it here, one per line: node name = city code, e.g. \"My VPS = YVR\". See the theme homepage for all codes."
+        }
       },
       {
         "key": "showBilling",
-        "name": "显示价格与到期时间",
+        "name": { "zh-CN": "显示价格和到期时间", "en": "Show price and expiry" },
         "type": "switch",
         "default": true
       },
       {
-        "key": "showTraffic",
-        "name": "显示累计流量与流量限额",
+        "key": "showAchievements",
+        "name": { "zh-CN": "显示成就", "en": "Show achievements" },
         "type": "switch",
         "default": true
       },
+      { "type": "title", "name": { "zh-CN": "页脚", "en": "Footer" } },
       {
-        "key": "showSummary",
-        "name": "显示顶部汇总统计",
-        "type": "switch",
-        "default": true
-      },
-      { "type": "title", "name": "页脚" },
-      {
-        "key": "footerHtml",
-        "name": "自定义页脚 HTML",
-        "type": "richtext",
-        "default": ""
+        "key": "footerText",
+        "name": { "zh-CN": "页脚附加文字", "en": "Footer text" },
+        "type": "string",
+        "default": "",
+        "help": { "zh-CN": "显示在 Powered by Komari Monitor 后面；要放 HTML 可以用 Komari 自带的「自定义 Body」", "en": "Shown after Powered by Komari Monitor" }
       }
     ]
   }

@@ -15,162 +15,20 @@
 @font-face { font-family: "Source Serif 4"; font-weight: 400; font-display: swap; src: url(data:font/woff2;base64,__SERIF400__) format("woff2"); }
 @font-face { font-family: "Source Serif 4"; font-weight: 600; font-display: swap; src: url(data:font/woff2;base64,__SERIF600__) format("woff2"); }
 @font-face { font-family: "Twemoji Country Flags"; unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E007F; src: url(data:font/woff2;base64,__FLAGFONT__) format("woff2"); font-display: swap; }
-:root { color-scheme: light; --bg: #faf9f5; --bg2: #f0eee6; --panel: #ffffff; --ink: #141413; --ink2: #3d3d3a; --muted: #73726c; --line: #e5e2d8;
-  --accent: #c96442; --land: #e8e5da; --land-hover: #dbd7c9; --warn: #c48a2c; --down: #b5493f; --track: #ecebe4; --chip: #f3f1ea; }
-:root[data-theme=dark] { color-scheme: dark; --bg: #262624; --bg2: #1f1e1d; --panel: #30302e; --ink: #faf9f5; --ink2: #c9c7bd; --muted: #9c9a92; --line: #403f3b;
-  --accent: #d97757; --land: #3d3c38; --land-hover: #4b4a46; --warn: #d9a441; --down: #e0675c; --track: #3d3c38; --chip: #393835; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { color-scheme: dark; --bg: #262624; --bg2: #1f1e1d; --panel: #30302e; --ink: #faf9f5; --ink2: #c9c7bd; --muted: #9c9a92; --line: #403f3b;
-  --accent: #d97757; --land: #3d3c38; --land-hover: #4b4a46; --warn: #d9a441; --down: #e0675c; --track: #3d3c38; --chip: #393835; } }
-* { box-sizing: border-box; min-width: 0; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 "Twemoji Country Flags", -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
-.serif { font-family: "Source Serif 4", "Songti SC", "Noto Serif SC", "PingFang SC", "Microsoft YaHei", serif; }
-.wrap { max-width: 1120px; margin: 0 auto; padding: 0 max(16px, 3vw); }
-button { font: inherit; color: inherit; }
-button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-/* 顶栏 */
-.top { display: flex; align-items: center; justify-content: space-between; height: 60px; }
-.brand { display: flex; align-items: center; gap: 10px; font-size: 19px; color: var(--ink); text-decoration: none; letter-spacing: -.01em; }
-.brand svg { width: 20px; height: 20px; color: var(--accent); }
-.top-r { display: flex; align-items: center; gap: 4px; }
-.ib { width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: transparent; border-radius: 8px; color: var(--muted); cursor: pointer; text-decoration: none; }
-.ib:hover { background: var(--bg2); color: var(--ink); }
-.ib svg { width: 18px; height: 18px; }
-.live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); margin-right: 6px; }
-.live i { width: 7px; height: 7px; border-radius: 50%; background: #5a9e6f; }
-
-/* 问候 */
-.hello { padding: 36px 0 26px; }
-.hello h1 { margin: 0 0 10px; font-size: clamp(28px, 4.2vw, 40px); font-weight: 400; line-height: 1.15; letter-spacing: -.015em; text-wrap: balance; }
-.hello h1 em { font-style: normal; color: var(--down); }
-.stats { display: flex; flex-wrap: wrap; gap: 6px 22px; color: var(--muted); font-size: 14px; }
-.stats b { color: var(--ink2); font-weight: 500; font-variant-numeric: tabular-nums; }
-
-/* 卡片 */
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
-.sec-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin: 0 0 14px; }
-.sec-h h2 { margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -.01em; }
-.sec-h .sub { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
-section { margin-bottom: 40px; }
-.mapc { padding: 18px 20px 16px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; background: var(--chip); border: 1px solid transparent; border-radius: 8px; padding: 0 10px; min-height: 32px; cursor: pointer; white-space: nowrap; }
-.chip:hover { border-color: var(--line); }
-.chip .n { color: var(--muted); font-variant-numeric: tabular-nums; }
-.chip.is-partial .n { color: var(--warn); }
-.chip.is-down .n { color: var(--down); }
-.chip[aria-pressed=true] { border-color: var(--ink2); background: var(--panel); }
-.flag { font-size: 16px; line-height: 1; }
-
-/* 节点 */
-.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.tabs { display: flex; flex-wrap: wrap; gap: 2px; }
-.tab { border: 0; background: transparent; border-radius: 8px; padding: 0 12px; min-height: 34px; color: var(--muted); cursor: pointer; font-size: 14px; }
-.tab:hover { color: var(--ink); }
-.tab[aria-pressed=true] { background: var(--bg2); color: var(--ink); font-weight: 500; }
-.tab small { font-size: 12px; opacity: .7; margin-left: 3px; }
-.search { width: 200px; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); padding: 0 12px; font: inherit; font-size: 16px; }
-.search::placeholder { color: var(--muted); }
-.seg { padding-left: 8px; border-left: 1px solid var(--line); }
-.hint { margin: -6px 0 14px; font-size: 13px; color: var(--muted); }
-.empty { grid-column: 1 / -1; padding: 40px; text-align: center; color: var(--muted); }
-
-/* 成就 */
-.conts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
-.ct { padding: 12px 14px; }
-.ct .bar { height: 5px; border-radius: 9px; background: var(--track); overflow: hidden; }
-.ct .bar i { display: block; height: 100%; border-radius: 9px; }
-.ct-h { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 14px; margin-bottom: 8px; }
-.ct-h span { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
-.ct .ct.no { color: var(--muted); }
-.ach { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
-.badge { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 1px 12px; align-items: center; padding: 12px 14px; }
-.badge .ic { grid-row: span 2; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
-.badge b { font-size: 14px; font-weight: 600; line-height: 1.3; }
-.badge small { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
-.badge.no { background: transparent; }
-.badge.no .ic { background: var(--track); filter: grayscale(1); opacity: .5; }
-.badge.no b { color: var(--muted); font-weight: 500; }
-.badge.new { animation: pop .6s ease-out; }
-@keyframes pop { 0% { transform: scale(.94); } 60% { transform: scale(1.03); } 100% { transform: scale(1); } }
-
-footer.site { padding: 24px 0 90px; text-align: center; color: var(--muted); font-size: 13px; }
-footer.site a { color: inherit; }
+/*__APPCSS__*/
+/*__MAPCSS__*/
+/*__TICKETCSS__*/
+/*__DETAILCSS__*/
 
 /* 演示控制（不属于主题本身） */
 .demo { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: calc(100vw - 32px); padding: 8px; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: 13px; box-shadow: 0 8px 28px rgb(0 0 0 / .22); }
 .demo > span { padding: 0 4px; opacity: .7; }
 .demo button { border: 0; border-radius: 8px; padding: 0 10px; min-height: 32px; background: color-mix(in srgb, var(--bg) 14%, var(--ink)); color: var(--bg); cursor: pointer; }
 .demo button:hover, .demo button[aria-pressed=true] { background: color-mix(in srgb, var(--bg) 28%, var(--ink)); }
-.toast { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); background: var(--panel); color: var(--ink); border: 1px solid var(--line); padding: 10px 16px; border-radius: 10px; font-size: 14px; box-shadow: 0 8px 24px rgb(0 0 0 / .12); z-index: 60; white-space: nowrap; }
-
-@media (max-width: 900px) { .conts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 600px) {
-  .hello { padding: 22px 0 18px; }
-  .mapc { padding: 12px 12px 14px; }
-  .conts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .search { width: 100%; }
-  .tools { width: 100%; }
-  .ach { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-  .badge { grid-template-columns: 30px minmax(0, 1fr); padding: 10px; gap: 1px 10px; }
-  .badge .ic { width: 30px; height: 30px; font-size: 15px; }
-  .live span { display: none; }
-}
-/*__MAPCSS__*/
-/*__TICKETCSS__*/
-/*__DETAILCSS__*/
-.wm-mark .wm-dot { fill: var(--panel); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <a class="brand serif" href="#">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.4 10h15.2M10 1.8c2.3 2.3 3.4 5 3.4 8.2s-1.1 5.9-3.4 8.2M10 1.8C7.7 4.1 6.6 6.8 6.6 10s1.1 5.9 3.4 8.2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
-      bgnhub
-    </a>
-    <div class="top-r">
-      <span class="live" title="实时数据已连接"><i></i><span>实时</span></span>
-      <button class="ib" id="themeBtn" aria-label="切换明暗模式" title="切换明暗模式"></button>
-      <a class="ib" href="#" aria-label="管理后台" title="管理后台"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
-    </div>
-  </header>
-
-  <div id="home">
-  <div class="hello">
-    <h1 class="serif" id="greet">晚上好</h1>
-    <div class="stats" id="stats"></div>
-  </div>
-
-  <section>
-    <div class="card mapc">
-      <div class="sec-h"><h2 class="serif" id="mapTitle">已点亮 0 个地区</h2><span class="sub" id="mapSub"></span></div>
-      <div id="map"></div>
-      <div class="chips" id="chips"></div>
-    </div>
-  </section>
-
-  <section>
-    <div class="sec-h">
-      <h2 class="serif">节点</h2>
-      <div class="tools"><div class="tabs" id="tabs"></div><div class="tabs seg" id="face"><button class="tab" data-v="0" aria-pressed="true">机票</button><button class="tab" data-v="1" aria-pressed="false">概况</button></div><input class="search" id="q" type="search" placeholder="搜索名称、地区、系统" autocomplete="off"></div>
-    </div>
-    <p class="hint">点机票或拖动右下角的卷角，揭开看机器概况；再点「详细信息」进入完整页面。</p>
-    <div class="tickets" id="nodes"></div>
-    <div class="empty" id="empty" hidden>没有符合条件的节点</div>
-  </section>
-
-  <section>
-    <div class="sec-h"><h2 class="serif">成就</h2><span class="sub" id="achSub"></span></div>
-    <div class="conts" id="conts"></div>
-    <div class="ach" id="ach"></div>
-  </section>
-
-  </div>
-  <div id="detail" hidden></div>
-
-  <footer class="site">Powered by <a href="https://github.com/komari-monitor/komari" target="_blank" rel="noopener">Komari Monitor.</a> · 预览中的服务器均为演示数据</footer>
-</div>
+<!--__BODY__-->
 
 <div class="demo" aria-label="演示控制">
   <span>演示</span>
@@ -184,7 +42,6 @@ footer.site a { color: inherit; }
 <script>
 {
   const $ = (id) => document.getElementById(id);
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const GB = 1024 ** 3;
   const fmtB = (n) => { const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0; while (n >= 1024 && i < 4) { n /= 1024; i++; } return (i ? n.toFixed(n < 10 ? 1 : 0) : Math.round(n)) + ' ' + u[i]; };
 
@@ -210,8 +67,7 @@ footer.site a { color: inherit; }
     洛杉矶zgo线路机: ['$66 / 年', 141, 365], 甲骨文法兰西: ['免费', null], 甲骨文凤凰城: ['免费', null], 甲骨文日本: ['免费', null], 阿里云杭州: ['¥99 / 年', 302, 365] };
   const EXTRA = { SG: '新加坡探针', TW: '台北 Hinet', MO: '澳门 CTM', GB: '伦敦小鸡', NL: '阿姆斯特丹', BR: '圣保罗', ZA: '约翰内斯堡', IN: '孟买', AR: '布宜诺斯艾利斯', NZ: '奥克兰', SE: '斯德哥尔摩', TR: '伊斯坦布尔', AE: '迪拜', KP: '平壤', IS: '雷克雅未克', EG: '开罗', CL: '圣地亚哥' };
 
-  let nodes, style = 'fill', selected = null, group = '全部', q = '', prevGot = null, seed = 7, detail = null;
-  const cards = new Map(), origin = Places.origin();
+  let nodes, seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const ymd = (days) => { const d = new Date(Date.now() + days * 864e5), p = (x) => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
   let uid = 0;
@@ -232,8 +88,6 @@ footer.site a { color: inherit; }
     seed = 7; uid = 0; nodes = BASE.map((b) => mk(...b));
     nodes[9].kernel = '7.0.0-1009-oracle';
     const hot = nodes[4]; hot.hist = hot.hist.map((v, i) => Math.min(96, v * 0.5 + i * 2.1)); hot.cpu = hot.hist[39];
-    selected = null; prevGot = null;
-    cards.clear(); $('nodes').innerHTML = '';
   }
 
   /* —— 演示用的历史数据源（正式主题里换成 Komari 接口） —— */
@@ -292,97 +146,6 @@ footer.site a { color: inherit; }
     },
   };
 
-  function regions() {
-    const r = {};
-    for (const n of nodes) { const x = (r[n.region] ||= { total: 0, online: 0 }); x.total++; if (n.online) x.online++; }
-    return r;
-  }
-  function toast(msg) {
-    const t = document.createElement('div');
-    t.className = 'toast'; t.textContent = msg;
-    document.body.appendChild(t);
-    setTimeout(() => t.remove(), 2600);
-  }
-
-  function drawHello() {
-    const h = new Date().getHours();
-    const hi = h < 5 ? '夜深了' : h < 11 ? '早上好' : h < 13 ? '中午好' : h < 18 ? '下午好' : '晚上好';
-    const off = nodes.filter((n) => !n.online).length;
-    $('greet').innerHTML = `${hi}，` + (off ? `<em>${off} 台服务器离线</em>` : `${nodes.length} 台服务器全部在线`);
-    const on = nodes.filter((n) => n.online);
-    const up = on.reduce((s, n) => s + n.up, 0), down = on.reduce((s, n) => s + n.down, 0);
-    const month = nodes.reduce((s, n) => s + n.monthUp + n.monthDown, 0);
-    $('stats').innerHTML = `<span>在线 <b>${on.length} / ${nodes.length}</b></span><span>上传 <b>${fmtB(up)}/s</b></span><span>下载 <b>${fmtB(down)}/s</b></span><span>本月流量 <b>${fmtB(month)}</b></span>`;
-  }
-
-  function drawMap() {
-    const reg = regions();
-    const codes = Object.keys(reg).sort((a, b) => reg[b].total - reg[a].total || a.localeCompare(b));
-    $('mapTitle').textContent = `已点亮 ${codes.length} 个地区`;
-    $('mapSub').textContent = `收集进度 ${codes.length} / ${Object.keys(WORLD.names).length}`;
-    WorldMap.render($('map'), { regions: reg, style, selected, onSelect: (c) => { selected = c; drawMap(); drawNodes(); } });
-    $('chips').innerHTML = codes.map((k) => {
-      const r = reg[k], st = WorldMap.stateOf(r);
-      const n = r.online < r.total ? `${r.online}/${r.total}` : `×${r.total}`;
-      return `<button class="chip is-${st}" data-c="${k}" aria-pressed="${selected === k}"><span class="flag">${WorldMap.flagOf(k)}</span>${esc(WorldMap.regionName(k))}<span class="n">${n}</span></button>`;
-    }).join('');
-  }
-
-  function drawNodes() {
-    const groups = ['全部', ...new Set(nodes.map((n) => n.group).filter(Boolean))];
-    if (!groups.includes(group)) group = '全部';
-    $('tabs').hidden = groups.length < 2;
-    $('tabs').innerHTML = groups.map((g) => `<button class="tab" data-g="${esc(g)}" aria-pressed="${g === group}">${esc(g)}<small>${g === '全部' ? nodes.length : nodes.filter((n) => n.group === g).length}</small></button>`).join('');
-    const kw = q.trim().toLowerCase();
-    const box = $('nodes');
-    const list = [...nodes].sort((a, b) => b.online - a.online);
-    let shown = 0;
-    for (const n of list) {
-      let c = cards.get(n.id);
-      if (!c) { c = Ticket.create(n, { origin, onClick: (id) => { location.hash = 'node-' + id; } }); cards.set(n.id, c); }
-      else c.update(n);
-      const ok = (group === '全部' || n.group === group) && (!selected || n.region === selected)
-        && (!kw || (n.name + n.os + WorldMap.regionName(n.region) + (c.place ? c.place.code + (c.place.city || '') : '')).toLowerCase().includes(kw));
-      c.el.hidden = !ok;
-      if (ok) shown++;
-      box.appendChild(c.el);
-    }
-    $('empty').hidden = shown > 0;
-  }
-
-  function drawAch() {
-    const reg = regions();
-    const cs = Object.values(Achievements.continentStats(reg));
-    $('conts').innerHTML = cs.map((c) => `<div class="card ct ${c.lit ? '' : 'no'}"><div class="ct-h">${c.name}<span>${c.lit} / ${c.total}</span></div><div class="bar"><i style="width:${Math.max(c.lit ? 4 : 0, c.lit / c.total * 100)}%"></i></div></div>`).join('');
-    const list = Achievements.evaluate(reg);
-    const got = new Set(list.filter((a) => a.got).map((a) => a.id));
-    $('achSub').textContent = `已解锁 ${got.size} / ${list.length}`;
-    const shown = list.filter((a) => !a.hidden || a.got).sort((a, b) => b.got - a.got);
-    $('ach').innerHTML = shown.map((a) => {
-      const isNew = prevGot && a.got && !prevGot.has(a.id);
-      const sub = !a.got && a.progress[1] > 1 ? `${a.desc} · ${a.progress[0]}/${a.progress[1]}` : a.desc;
-      return `<div class="card badge ${a.got ? '' : 'no'} ${isNew ? 'new' : ''}"><span class="ic">${a.icon}</span><b>${esc(a.name)}</b><small>${esc(sub)}</small></div>`;
-    }).join('') + (list.some((a) => a.hidden && !a.got) ? '<div class="card badge no"><span class="ic">？</span><b>隐藏成就</b><small>达成后才会显示</small></div>' : '');
-    if (prevGot) for (const a of list) if (a.got && !prevGot.has(a.id)) toast(`${a.icon} 解锁成就「${a.name}」`);
-    prevGot = got;
-  }
-
-  const all = () => { drawHello(); drawMap(); drawNodes(); drawAch(); };
-
-  function route() {
-    const m = location.hash.match(/^#node-(.+)$/);
-    const n = m && nodes.find((x) => x.id === m[1]);
-    if (detail) { detail.destroy(); detail = null; }
-    $('home').hidden = !!n;
-    $('detail').hidden = !n;
-    if (n) {
-      detail = Detail.mount($('detail'), { node: n, nodes, source, origin,
-        onPick: (id) => { location.hash = 'node-' + id; }, onBack: () => { location.hash = ''; } });
-      scrollTo(0, 0);
-    }
-  }
-  addEventListener('hashchange', route);
-
   function tick() {
     for (const n of nodes) {
       if (!n.online) continue;
@@ -394,40 +157,21 @@ footer.site a { color: inherit; }
       n.hist = [...n.hist.slice(1), n.cpu];
       n.load = [n.cpu / 100 * n.cores * (0.9 + Math.random() * 0.2), n.load[1], n.load[2]];
     }
-    if (detail) { const m = location.hash.match(/^#node-(.+)$/); const n = m && nodes.find((x) => x.id === m[1]); if (n) detail.update(n, nodes); }
-    else { drawHello(); drawNodes(); }
+    app.live();
   }
 
-  $('chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; selected = selected === b.dataset.c ? null : b.dataset.c; drawMap(); drawNodes(); });
-  $('tabs').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (!b) return; group = b.dataset.g; drawNodes(); });
-  $('q').addEventListener('input', (e) => { q = e.target.value; drawNodes(); });
-  $('face').addEventListener('click', (e) => {
-    const b = e.target.closest('.tab'); if (!b) return;
-    for (const x of $('face').children) x.setAttribute('aria-pressed', x === b);
-    let i = 0;
-    for (const c of cards.values()) { const v = b.dataset.v === '1'; if (c.el.hidden) { c.setOpen(v, false); continue; } setTimeout(() => c.setOpen(v), i++ * 60); }
-  });
-
-  const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
-  const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>';
-  const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  const paintBtn = () => { $('themeBtn').innerHTML = isDark() ? SUN : MOON; };
-  $('themeBtn').addEventListener('click', () => { document.documentElement.dataset.theme = isDark() ? 'light' : 'dark'; paintBtn(); });
-  paintBtn();
-
   document.querySelectorAll('.demo [data-style]').forEach((b) => b.addEventListener('click', () => {
-    style = b.dataset.style;
     document.querySelectorAll('.demo [data-style]').forEach((x) => x.setAttribute('aria-pressed', x === b));
-    drawMap();
+    app.setStyle(b.dataset.style);
   }));
   $('bAdd').addEventListener('click', () => {
     const have = new Set(nodes.map((n) => n.region));
     const left = Object.keys(EXTRA).filter((c) => !have.has(c));
-    if (!left.length) return toast('演示地区已经全部点亮了');
+    if (!left.length) return app.toast('演示地区已经全部点亮了');
     const c = left[Math.floor(Math.random() * left.length)];
     nodes.push(mk(EXTRA[c], c, 'Debian 12', 'x86_64', 'Intel Xeon', 1, 1, 20, 'kvm'));
-    toast(`${WorldMap.flagOf(c)} 新点亮：${WorldMap.regionName(c)}`);
-    all();
+    app.toast(`${WorldMap.flagOf(c)} 新点亮：${WorldMap.regionName(c)}`);
+    app.setNodes(nodes);
   });
   $('bOff').addEventListener('click', () => {
     const up = nodes.filter((n) => n.online);
@@ -436,14 +180,15 @@ footer.site a { color: inherit; }
     n.online = false;
     const d = new Date(), p2 = (x) => String(x).padStart(2, '0');
     n.offAt = `${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
-    toast(`${WorldMap.flagOf(n.region)} ${n.name} 离线了`);
-    all();
+    app.toast(`${WorldMap.flagOf(n.region)} ${n.name} 离线了`);
+    app.redraw();
   });
-  $('bReset').addEventListener('click', () => { reset(); all(); });
+  $('bReset').addEventListener('click', () => { app.reset(); reset(); app.setNodes(nodes); });
 
+  const app = App.start({ source, brand: 'bgnhub', footer: '预览中的服务器均为演示数据' });
   reset();
-  all();
-  route();
+  app.setNodes(nodes);
+  app.setLive(true);
   setInterval(tick, 2000);
 }
 </script>

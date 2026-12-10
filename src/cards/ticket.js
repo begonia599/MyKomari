@@ -148,7 +148,7 @@ const Ticket = (() => {
       $('stub').innerHTML = `
         <div class="tk-f"><span>票价</span><b>${bill ? esc(bill.text) : '—'}</b></div>
         <div class="tk-f"><span>有效期至</span><b class="${soon || (bill && bill.days < 0) ? 'soon' : ''}" ${soon ? `title="还剩 ${bill.days} 天"` : ''}>${esc(until)}</b></div>
-        <div class="tk-f"><span>本月里程</span><b>${fmtB((n.monthUp || 0) + (n.monthDown || 0))}</b></div>
+        <div class="tk-f" title="累计上传 + 下载流量"><span>里程</span><b>${fmtB((n.monthUp || 0) + (n.monthDown || 0))}</b></div>
         <div class="tk-bc">${barcode}<span>No. ${esc(ticketNo)}</span></div>`;
       $('stamp').innerHTML = n.online ? '' : `<div class="tk-stamp"><b>离线</b><small>${esc(n.offAt || '')}</small></div>`;
 
@@ -162,7 +162,7 @@ const Ticket = (() => {
       $('kv').innerHTML = `<div><span>负载</span><b>${l.map((v) => (+v).toFixed(2)).join(' ') || '—'}</b></div>
         <div><span>进程</span><b>${n.procs ?? '—'}</b></div>
         <div><span>网速</span><b>↑${fmtShort(n.up)} ↓${fmtShort(n.down)}</b></div><div><span>连接</span><b>${n.tcp ?? 0} / ${n.udp ?? 0}</b></div>
-        <div><span>本月</span><b>↑${fmtShort(n.monthUp)} ↓${fmtShort(n.monthDown)}</b></div><div><span>运行</span><b>${n.online ? fmtUp(n.uptime) : '离线'}</b></div>`;
+        <div><span>流量</span><b>↑${fmtShort(n.monthUp)} ↓${fmtShort(n.monthDown)}</b></div><div><span>运行</span><b>${n.online ? fmtUp(n.uptime) : '离线'}</b></div>`;
       const b = n.bill;
       $('bill').innerHTML = b ? `<span>${esc(b.text)}</span><i>·</i><span class="${b.days != null && b.days <= 7 ? 'soon' : ''}">${b.days == null ? '长期有效' : b.days < 0 ? '已过期' : b.days + ' 天后到期'}</span>` : '';
     }
