@@ -7,7 +7,8 @@
  *
  * node: { id, name, region, city?, os, arch, cores, memTotal, swapTotal, diskTotal, online, uptime,
  *         cpu, hist[], memUsed, swapUsed, diskUsed, load:[l1,l5,l15], up, down, monthUp, monthDown,
- *         tcp, udp, procs, bill:{ text, days } | null, offAt }
+ *         tcp, udp, procs, bill:{ text, days } | null, offAt, avail:{ ratio, outages, seconds } | null }
+ *   avail 来自「节点在线率历史」插件；有至少 1 小时的数据时，概况里的「进程」换成「在线率」
  */
 const Ticket = (() => {
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -15,6 +16,12 @@ const Ticket = (() => {
   const fmtShort = (n) => fmtB(n).replace(' ', '').replace(/B$/, '');
   const fmtUp = (s) => s >= 86400 ? Math.floor(s / 86400) + ' 天' : s >= 3600 ? Math.floor(s / 3600) + ' 小时' : Math.max(1, Math.floor(s / 60)) + ' 分钟';
   const pct = (a, b) => (b > 0 ? Math.min(100, (a / b) * 100) : 0);
+  const pctA = (r) => (r >= 1 ? '100%' : (Math.floor(r * 10000) / 100).toFixed(2) + '%');
+  function availCell(a) {
+    if (!a || !(a.seconds >= 3600)) return '';
+    const span = a.seconds >= 86400 ? `近 ${Math.min(30, Math.round(a.seconds / 86400))} 天` : `已统计 ${Math.floor(a.seconds / 3600)} 小时`;
+    return `<div title="${span} · 宕机 ${a.outages} 次（节点在线率历史插件）"><span>在线率</span><b>${pctA(a.ratio)}</b></div>`;
+  }
   const PH = { day: '白天', dawn: '清晨', dusk: '傍晚', night: '夜晚' };
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -160,7 +167,7 @@ const Ticket = (() => {
         <span>硬盘</span>${bar(dp)}<b>${fmtB(n.diskUsed)} / ${fmtB(n.diskTotal)}</b>`;
       const l = n.load || [];
       $('kv').innerHTML = `<div><span>负载</span><b>${l.map((v) => (+v).toFixed(2)).join(' ') || '—'}</b></div>
-        <div><span>进程</span><b>${n.procs ?? '—'}</b></div>
+        ${availCell(n.avail) || `<div><span>进程</span><b>${n.procs ?? '—'}</b></div>`}
         <div><span>网速</span><b>↑${fmtShort(n.up)} ↓${fmtShort(n.down)}</b></div><div><span>连接</span><b>${n.tcp ?? 0} / ${n.udp ?? 0}</b></div>
         <div><span>流量</span><b>↑${fmtShort(n.monthUp)} ↓${fmtShort(n.monthDown)}</b></div><div><span>运行</span><b>${n.online ? fmtUp(n.uptime) : '离线'}</b></div>`;
       const b = n.bill;

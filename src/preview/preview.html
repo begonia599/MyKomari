@@ -88,6 +88,13 @@
     seed = 7; uid = 0; nodes = BASE.map((b) => mk(...b));
     nodes[9].kernel = '7.0.0-1009-oracle';
     const hot = nodes[4]; hot.hist = hot.hist.map((v, i) => Math.min(96, v * 0.5 + i * 2.1)); hot.cpu = hot.hist[39];
+    for (const n of nodes) n.avail = availOf(n.id);
+  }
+  /* 假装「节点在线率历史」插件装了 12 天：每台机器固定的离线时长 */
+  const AH_DAYS = 12;
+  function availOf(id) {
+    const h = hashOf(id + 'a'), outages = h % 4 === 1 ? 2 : h % 5 === 0 ? 1 : 0, seconds = AH_DAYS * 86400;
+    return { ratio: 1 - outages * (300 + (h % 2400)) / seconds, outages, seconds };
   }
 
   /* —— 演示用的历史数据源（正式主题里换成 Komari 接口） —— */
@@ -137,12 +144,13 @@
     },
     days: (id) => {
       let s = hashOf(id + 'd'); const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-      const out = [];
+      const n = nodes.find((x) => x.id === id), avail = n && n.avail, now = Date.now(), bars = [];
       for (let i = 29; i >= 0; i--) {
-        const d = new Date(Date.now() - i * 864e5), x = r();
-        out.push({ date: `${d.getMonth() + 1}-${d.getDate()}`, ratio: x < 0.06 ? 0.93 + r() * 0.05 : x < 0.16 ? 0.985 + r() * 0.012 : 1 });
+        const x = r(), exact = !!avail && i < AH_DAYS;
+        const ratio = exact ? (x < 0.08 ? 0.996 + r() * 0.003 : 1) : x < 0.06 ? 0.93 + r() * 0.05 : x < 0.16 ? 0.985 + r() * 0.012 : 1;
+        bars.push({ from: now - (i + 1) * 864e5, to: now - i * 864e5, ratio, exact, off: exact ? Math.round((1 - ratio) * 86400) : 0 });
       }
-      return wait(out);
+      return wait({ bars, avail });
     },
   };
 

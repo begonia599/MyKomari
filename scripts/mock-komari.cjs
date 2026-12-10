@@ -7,6 +7,11 @@ const { WebSocketServer } = require('ws');
 
 const PORT = +(process.argv.find((a) => /^\d+$/.test(a)) || 8790);
 const NO_WS = process.argv.includes('--no-ws'), PRIVATE = process.argv.includes('--private');
+// 「节点在线率历史」插件：--no-avail 当作没装；--avail-days=N 假装插件装了 N 天（默认 12，详情页会同时有精确格子和估算格子）
+const NO_AVAIL = process.argv.includes('--no-avail');
+const AVAIL_DAYS = +((process.argv.find((a) => a.startsWith('--avail-days=')) || '').split('=')[1] || 12);
+// Komari 1.6 的 public:queryMetrics：--no-metrics 假装是 1.5（没有这个方法）
+const NO_METRICS = process.argv.includes('--no-metrics');
 const DIST = path.resolve('build/theme/dist');
 const GB = 1024 ** 3;
 const flag = (cc) => String.fromCodePoint(...[...cc].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
@@ -63,6 +68,59 @@ function snapshot() {
   return { online: clients.filter((c) => !offline.has(c.uuid)).map((c) => c.uuid), data };
 }
 
+/* 插件的事件账本：每台机器从 AVAIL_DAYS 天前开始记录，按 uuid 固定几次宕机；加拿大NAT 最近 3 小时离线 */
+const T0 = Date.now();
+const outages = Object.fromEntries(clients.map((c, i) => {
+  const list = [];
+  let s = (i + 3) * 7919;
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const n = i % 4 === 1 ? 3 : i % 3 === 0 ? 1 : 0;
+  for (let k = 0; k < n; k++) { const at = T0 - r() * AVAIL_DAYS * 864e5; list.push([at, at + (5 + r() * 90) * 60e3]); }
+  if (offline.has(c.uuid)) list.push([T0 - 3 * 3600e3, Infinity]);
+  return [c.uuid, list];
+}));
+/* 指标库（public:queryMetrics）：主控停机的时段所有节点都没数据；另外给两台机器安排插件安装前的断线 */
+const SERVER_GAPS = [[T0 - 20 * 864e5, T0 - 20 * 864e5 + 5 * 3600e3], [T0 - 15 * 864e5 - 3 * 3600e3, T0 - 15 * 864e5 - 2 * 3600e3]];
+const OLD_OUT = { 1: [[T0 - 17 * 864e5, T0 - 17 * 864e5 + 3 * 3600e3]], 4: [[T0 - 22 * 864e5, T0 - 22 * 864e5 + 8 * 3600e3]] };
+const nodeStart = (i) => (i === 10 ? T0 - 6 * 864e5 : -Infinity);   // 一台 6 天前才加进来
+function presentMinutes(i, a, b) {
+  const c = clients[i], bad = [...SERVER_GAPS, ...(OLD_OUT[i] || []), ...outages[c.uuid]];
+  let n = 0;
+  for (let t = Math.ceil(Math.max(a, nodeStart(i)) / 60e3) * 60e3; t < Math.min(b, Date.now()); t += 60e3) if (!bad.some(([x, y]) => t >= x && t < y)) n++;
+  return n;
+}
+function queryMetrics(P) {
+  const now = Date.now(), H = 3600e3, D = 864e5;
+  const start = P.start ? Date.parse(P.start) : now - (+P.hours || 4) * H, end = P.end ? Date.parse(P.end) : now;
+  const hourly = start >= now - 600 * H - 60e3 && (+P.max_points || 500) >= (end - start) / H;
+  const I = hourly ? H : D, ids = P.entity_ids || [P.entity_id];
+  const series = ids.map((id) => {
+    const i = clients.findIndex((c) => c.uuid === id), points = [];
+    if (i >= 0) for (let k = Math.floor(start / I); k * I < end; k++) {
+      const n = presentMinutes(i, Math.max(start, k * I), Math.min(end, (k + 1) * I));
+      if (n) points.push({ time: new Date(k * I).toISOString(), value: 10, count: hourly ? n : Math.round(n / 60) || 1 });
+    }
+    return { metric_key: 'cpu.usage', entity_id: id, interval_seconds: I / 1000, count: points.length, points };
+  });
+  return { count: series.length, start: new Date(start).toISOString(), end: new Date(end).toISOString(), series };
+}
+
+function availSummary(days, uuids) {
+  const now = Date.now(), ws = now - days * 864e5, since = T0 - AVAIL_DAYS * 864e5 + 7e3;
+  const nodes = uuids.map((uuid) => {
+    const list = outages[uuid];
+    if (!list) return { uuid, currentState: 'unknown', trackingSince: new Date(now).toISOString(), onlineSeconds: 0, offlineSeconds: 0, observableSeconds: 0, unobservedSeconds: days * 86400, coverageRatio: 0, uptimeRatio: null, outageCount: 0 };
+    const a = Math.max(ws, since), obs = Math.max(0, now - a);
+    let off = 0, cnt = 0;
+    for (const [x, y] of list) { const o = Math.min(now, y) - Math.max(a, x); if (o > 0) { off += o; cnt++; } }
+    const observable = Math.round(obs / 1000), offlineSeconds = Math.round(off / 1000);
+    return { uuid, currentState: offline.has(uuid) ? 'offline' : 'online', trackingSince: new Date(since).toISOString(), onlineSeconds: observable - offlineSeconds, offlineSeconds,
+      observableSeconds: observable, unobservedSeconds: days * 86400 - observable, coverageRatio: +(observable / (days * 86400)).toFixed(4),
+      uptimeRatio: observable ? +((observable - offlineSeconds) / observable).toFixed(4) : null, outageCount: cnt };
+  });
+  return { schemaVersion: 1, generatedAt: new Date(now).toISOString(), windowStart: new Date(ws).toISOString(), windowEnd: new Date(now).toISOString(), observerCoverage: { observableSeconds: 0, unobservedSeconds: 0 }, nodes };
+}
+
 function records(uuid, hours, type) {
   const c = clients.find((x) => x.uuid === uuid); if (!c) return [];
   const step = hours <= 24 ? 60e3 : 15 * 60e3, n = Math.floor((hours * 3600e3) / step), out = [];
@@ -109,10 +167,17 @@ const server = http.createServer((req, res) => {
   if (p.startsWith('/api/recent/')) { const c = clients.find((x) => x.uuid === p.slice(12)); return ok(res, c && !offline.has(c.uuid) ? Array.from({ length: 30 }, (_, i) => report(c, Date.now() - (30 - i) * 2000)) : []); }
   if (p === '/api/records/load') { const r = records(q('uuid'), +q('hours') || 4, q('load_type')); return ok(res, { records: r, count: r.length }); }
   if (p === '/api/records/ping') return ok(res, pings(q('uuid'), +q('hours') || 4));
+  if (p === '/api/plugin/availability-history/v1/summary' && !NO_AVAIL) {
+    let days = parseInt(q('days') || '30', 10); if (!(days >= 1)) days = 30; days = Math.min(90, days);
+    return json(res, 200, availSummary(days, (q('uuids') || '').split(',').map((x) => x.trim()).filter(Boolean)));
+  }
   if (p === '/api/rpc2' && req.method === 'POST') {
     let b = ''; req.on('data', (d) => (b += d)); req.on('end', () => {
       const j = JSON.parse(b || '{}'), P = j.params || {};
       if (j.method === 'public:getPingRecords') return json(res, 200, { jsonrpc: '2.0', id: j.id, result: pings(P.uuid, +P.hours || 4, P.max_count) });
+      if (j.method === 'public:queryMetrics') return NO_METRICS
+        ? json(res, 200, { jsonrpc: '2.0', id: j.id, error: { code: -32601, message: 'Method not found' } })
+        : json(res, 200, { jsonrpc: '2.0', id: j.id, result: queryMetrics(P) });
       if (j.method === 'common:getNodesLatestStatus') {
         const s = snapshot(), result = {};
         for (const c of clients) { const r = s.data[c.uuid]; result[c.uuid] = { client: c.uuid, time: r.updated_at, cpu: r.cpu.usage, ram: r.ram.used, ram_total: r.ram.total, swap: r.swap.used, swap_total: r.swap.total, load: r.load.load1, load5: r.load.load5, load15: r.load.load15, disk: r.disk.used, disk_total: r.disk.total, net_in: r.network.down, net_out: r.network.up, net_total_up: r.network.totalUp, net_total_down: r.network.totalDown, process: r.process, connections: r.connections.tcp + r.connections.udp, connections_udp: r.connections.udp, online: s.online.includes(c.uuid), uptime: r.uptime }; }

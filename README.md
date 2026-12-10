@@ -43,6 +43,16 @@ begonia主服务器 = SJC
 
 主题不会根据 IP 查城市，也不会显示任何 IP。
 
+## 在线率
+
+详情页的「最近 30 天出勤」有 30 个格子，每格是一个 24 小时，最右一格截止到现在。
+
+- **没装插件**：按 Komari 的监控记录估算，某段时间没有上报就算离线，标题显示「估算可用率」。Komari 1.6 上精确到小时；所有机器同时没数据的时段算主控没在记录，不算离线。
+- **装了[节点在线率历史](https://github.com/Chen017/komari-plugin-availability-history)插件**（插件市场里搜「节点在线率历史」）：主题会自动读取插件记录的真实断线时间。
+  - 详情页显示「近 N 天可用率」和宕机次数。插件安装前的日子仍按估算显示，格子颜色浅一些。
+  - 插件统计满 1 小时后，机票背面概况里的「进程」会换成「在线率」。
+  - 插件从安装那一刻才开始记录，满 30 天后数字才完整。主题不需要任何设置。
+
 ### 城市代码
 
 | 国家 / 地区 | 城市 |
@@ -104,7 +114,7 @@ node scripts/theme-preview.cjs  # 截取主题预览图 build/preview.png
 node scripts/build-theme.mjs    # 带预览图重新打包 → build/Begonia-<版本>.zip
 ```
 
-`scripts/check-theme.cjs <端口> <输出前缀>` 会用浏览器打开假服务器上的主题，点进详情页并截图，用来回归测试。`mock-komari.cjs` 加 `--no-ws` 可以测试 WebSocket 不通时的轮询，加 `--private` 可以测试私有站点。
+`scripts/check-theme.cjs <端口> <输出前缀>` 会用浏览器打开假服务器上的主题，点进详情页并截图，用来回归测试。`mock-komari.cjs` 加 `--no-ws` 可以测试 WebSocket 不通时的轮询，加 `--private` 可以测试私有站点。加 `--avail-days=N` 假装在线率插件装了 N 天（默认 12），加 `--no-avail` 假装没装，加 `--no-metrics` 假装是没有指标接口的 Komari 1.5；`scripts/check-avail.cjs <端口> <输出前缀>` 检查在线率的显示。
 
 ## 用到的数据和字体
 

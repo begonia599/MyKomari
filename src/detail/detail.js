@@ -8,7 +8,8 @@
  * source: {
  *   records(id, hours) → Promise<{ t[], cpu[], ram[], swap[], disk[], netIn[], netOut[], load[], tcp[], udp[], procs[] }>
  *   ping(id, hours)    → Promise<{ tasks:[{ id, name }], data:{ [taskId]: [[ms, v|null]] } }>
- *   days(id)           → Promise<[{ date:'MM-DD', ratio:0..1 | null }]>   最近 30 天在线比例
+ *   days(id)           → Promise<{ bars:[{ from, to, ratio:0..1|null, exact, off }], avail:{ ratio, outages, seconds } | null }>
+ *                        最近 30 个 24 小时的在线比例；avail 是在线率插件的精确汇总，没装插件就是 null
  * }
  */
 const Detail = (() => {
@@ -16,6 +17,10 @@ const Detail = (() => {
   const fmtB = (n) => { const u = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']; let i = 0; n = +n || 0; while (n >= 1024 && i < 5) { n /= 1024; i++; } return (i ? n.toFixed(n < 10 ? 2 : n < 100 ? 1 : 0) : Math.round(n)) + ' ' + u[i]; };
   const fmtUpLong = (s) => { s = Math.floor(s || 0); const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60); return d ? `${d} 天 ${h} 时` : h ? `${h} 时 ${m} 分` : `${m} 分`; };
   const pct = (a, b) => (b > 0 ? Math.min(100, (a / b) * 100) : 0);
+  /** 在线率：向下取两位，避免 99.996% 显示成 100.00% */
+  const pctA = (r) => (r >= 1 ? '100%' : (Math.floor(r * 10000) / 100).toFixed(2) + '%');
+  const fmtDur = (s) => { s = Math.round(s || 0); return s >= 86400 ? `${Math.floor(s / 86400)} 天${Math.floor((s % 86400) / 3600) ? ` ${Math.floor((s % 86400) / 3600)} 小时` : ''}` : s >= 3600 ? `${Math.floor(s / 3600)} 小时${Math.floor((s % 3600) / 60) ? ` ${Math.floor((s % 3600) / 60)} 分钟` : ''}` : `${Math.max(1, Math.round(s / 60))} 分钟`; };
+  const range = (a, b) => { const f = (t) => { const d = new Date(t), p = (x) => String(x).padStart(2, '0'); return `${d.getMonth() + 1}-${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; }; return `${f(a)} – ${f(b)}`; };
   const PH = { day: '白天', dawn: '清晨', dusk: '傍晚', night: '夜晚' };
   const RANGES = [['实时', 0], ['4 小时', 4], ['1 天', 24], ['7 天', 168], ['30 天', 720]];
   const C = { ink: 'var(--ink2)', acc: 'var(--accent)', b: '#5b8db8', g: '#6a9a6b', w: 'var(--warn)' };
@@ -67,7 +72,7 @@ const Detail = (() => {
             <section class="card dt-pass"><div class="dt-h"><h2 class="serif">护照资料页</h2><span>PASSPORT</span></div><div data-k="pass"></div><div class="mrz" data-k="mrz"></div></section>
             <div class="dt-col">
               <section class="card dt-valid"><div class="dt-h"><h2 class="serif">有效期</h2><span data-k="price"></span></div><div data-k="valid"></div></section>
-              <section class="card dt-days"><div class="dt-h"><h2 class="serif">最近 30 天出勤</h2><span data-k="avail"></span></div><div class="days" data-k="days"></div><div class="days-x"><span>30 天前</span><span>今天</span></div></section>
+              <section class="card dt-days"><div class="dt-h"><h2 class="serif">最近 30 天出勤</h2><span class="dt-avail" data-k="avail"></span></div><div class="days" data-k="days"></div><div class="days-x"><span>30 天前</span><span>现在</span></div><p class="days-n" data-k="daysn" hidden></p></section>
             </div>
           </div>
           <section class="dt-charts">
@@ -202,14 +207,29 @@ const Detail = (() => {
     $('ranges').addEventListener('click', (e) => { const b = e.target.closest('[data-h]'); if (!b) return; hours = +b.dataset.h; for (const x of $('ranges').children) x.setAttribute('aria-pressed', x === b); refresh(); });
 
     async function drawDays() {
-      const days = await opt.source.days(node.id);
-      const ok = days.filter((d) => d.ratio != null);
-      const avg = ok.length ? ok.reduce((a, d) => a + d.ratio, 0) / ok.length : null;
-      $('avail').textContent = avg == null ? '' : `可用率 ${(avg * 100).toFixed(2)}%`;
-      $('days').innerHTML = days.map((d) => {
+      const { bars, avail: a } = await opt.source.days(node.id);
+      const ok = bars.filter((d) => d.ratio != null);
+      const avg = ok.length ? ok.reduce((x, d) => x + d.ratio, 0) / ok.length : null;
+      const est = avg == null ? '' : `估算可用率 ${pctA(avg)}`;
+      if (a && a.seconds >= 86400) {
+        const n = Math.max(1, Math.min(30, Math.round(a.seconds / 86400)));
+        $('avail').innerHTML = `${n === 30 ? '30 天' : `近 ${n} 天`}可用率 <b>${pctA(a.ratio)}</b><i>·</i>宕机 ${a.outages} 次`;
+      } else if (a) {
+        $('avail').innerHTML = `${est ? est + '<i>·</i>' : ''}精确统计中，已记录 ${fmtDur(a.seconds)}`;
+      } else {
+        $('avail').textContent = est;
+        $('avail').title = est ? '按监控记录估算：某段时间没有上报就算离线' : '';
+      }
+      $('days').innerHTML = bars.map((d) => {
         const r = d.ratio, cls = r == null ? 'na' : r >= 0.999 ? 'ok' : r >= 0.98 ? 'warn' : 'bad';
-        return `<i class="${cls}" title="${esc(d.date)} · ${r == null ? '无记录' : (r * 100).toFixed(2) + '% 在线'}"></i>`;
+        const what = r == null ? '无记录' : `${pctA(r)} 在线${d.exact ? (d.off ? ` · 离线 ${fmtDur(d.off)}` : '') : a ? ' · 估算' : ''}`;
+        return `<i class="${cls}${a && r != null && !d.exact ? ' est' : ''}" title="${esc(range(d.from, d.to))} · ${what}"></i>`;
       }).join('');
+      const note = $('daysn');
+      note.hidden = !a;
+      if (a) note.textContent = bars.some((d) => d.ratio != null && !d.exact)
+        ? '实心格子来自「节点在线率历史」插件的精确记录，浅色格子是插件安装前按监控记录估算的。短暂断线很快重连不算宕机。'
+        : '数据来自「节点在线率历史」插件的精确记录。短暂断线很快重连不算宕机。';
     }
 
     drawList(); drawStatic(); drawLive(); refresh(); drawDays();
