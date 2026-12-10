@@ -80,6 +80,10 @@ const WorldMap = (() => {
     tipEl.style.transform = `translate(${x}px, ${y}px)`;
   }
   const hideTip = () => tipEl && (tipEl.hidden = true);
+  // 滚动时鼠标没动，浏览器不会发 pointerleave；切走窗口、触屏点一下也一样。统一收起
+  addEventListener('scroll', hideTip, { passive: true, capture: true });
+  addEventListener('blur', hideTip);
+  document.addEventListener('visibilitychange', hideTip);
 
   function defaultTip(code, info) {
     const head = `<b>${flagOf(code)} ${regionName(code)}</b>`;
@@ -95,6 +99,8 @@ const WorldMap = (() => {
     container.classList.add('wm');
     container.dataset.style = style;
     container.innerHTML = '';
+    hideTip(); // 地图重画时旧节点被换掉，收不到 pointerleave
+    if (!container.dataset.wmTip) { container.dataset.wmTip = '1'; container.addEventListener('pointerleave', hideTip); }
 
     const svg = el('svg', { viewBox: `0 0 ${WORLD.w} ${WORLD.h}`, class: 'wm-svg', role: 'img', 'aria-label': '服务器分布地图' });
     const gLand = el('g', { class: 'wm-land' });
@@ -103,7 +109,7 @@ const WorldMap = (() => {
 
     const bind = (node, code) => {
       node.dataset.code = code;
-      node.addEventListener('pointermove', (e) => showTip(e, tip(code, regions[code])));
+      node.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') showTip(e, tip(code, regions[code])); });
       node.addEventListener('pointerleave', hideTip);
       node.addEventListener('click', () => opt.onSelect && opt.onSelect(regions[code]?.total ? (opt.selected === code ? null : code) : null));
     };
