@@ -6,6 +6,8 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { color-scheme: dark; --bg: #262624; --bg2: #1f1e1d; --panel: #30302e; --ink: #faf9f5; --ink2: #c9c7bd; --muted: #9c9a92; --line: #403f3b;
   --accent: #d97757; --land: #3d3c38; --land-hover: #4b4a46; --warn: #d9a441; --down: #e0675c; --track: #3d3c38; --chip: #393835; } }
 * { box-sizing: border-box; min-width: 0; }
+/* 组件里常写 display:grid/flex，会盖掉浏览器默认的 [hidden]{display:none}，这里统一兜底 */
+[hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 "Twemoji Country Flags", -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
 .serif { font-family: "Source Serif 4", "Songti SC", "Noto Serif SC", "PingFang SC", "Microsoft YaHei", serif; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 max(16px, 3vw); }
