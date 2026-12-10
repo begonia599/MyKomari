@@ -91,7 +91,13 @@
 .uv-kv div { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
 .uv-kv span { color: var(--muted); }
 .uv-kv b { font-weight: 500; color: var(--ink2); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
-.uv-bill { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.uv { cursor: pointer; }
+.uv-ft { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+.uv-bill { display: flex; gap: 6px; min-width: 0; overflow: hidden; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.uv-bill i { font-style: normal; opacity: .6; }
+.uv-go { flex: none; display: inline-flex; align-items: center; gap: 4px; margin-left: auto; border: 0; background: transparent; color: var(--accent); font: inherit; font-size: 13px; font-weight: 500; padding: 0 2px; min-height: 28px; cursor: pointer; }
+.uv-go svg { width: 14px; height: 14px; transition: transform .2s ease; }
+.uv:hover .uv-go svg, .uv-go:focus-visible svg { transform: translateX(3px); }
 .uv-bill .soon { color: var(--warn); }
 
 @media (max-width: 600px) { .tickets { grid-template-columns: minmax(0, 1fr); } }

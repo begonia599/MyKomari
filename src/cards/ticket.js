@@ -1,6 +1,6 @@
 /* 机票卡片 + 卷角揭开。依赖 Places、Landmarks、WorldMap（取国旗和地区名）。
  *
- * const c = Ticket.create(node, { origin, onOpen })
+ * const c = Ticket.create(node, { origin, onOpen, onClick })  onClick：在概况里点「详细信息」时调用
  *   c.el                  DOM 节点
  *   c.update(node)        刷新实时数据（不重建 DOM，卷角状态保留）
  *   c.setOpen(bool, anim) 揭开 / 放回
@@ -99,7 +99,7 @@ const Ticket = (() => {
           <button class="uv-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>放回机票</button></div>
         <div class="uv-m" data-k="bars"></div>
         <div class="uv-kv" data-k="kv"></div>
-        <div class="uv-bill" data-k="bill"></div>
+        <div class="uv-ft"><div class="uv-bill" data-k="bill"></div><button class="uv-go" type="button">详细信息<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
       </div>
       <div class="tk" role="group" aria-label="${esc(node.name)} 的机票">
         <div class="tk-sc" data-k="scene">
@@ -164,7 +164,7 @@ const Ticket = (() => {
         <div><span>网速</span><b>↑${fmtShort(n.up)} ↓${fmtShort(n.down)}</b></div><div><span>连接</span><b>${n.tcp ?? 0} / ${n.udp ?? 0}</b></div>
         <div><span>本月</span><b>↑${fmtShort(n.monthUp)} ↓${fmtShort(n.monthDown)}</b></div><div><span>运行</span><b>${n.online ? fmtUp(n.uptime) : '离线'}</b></div>`;
       const b = n.bill;
-      $('bill').innerHTML = b ? `<span>${esc(b.text)}</span><span class="${b.days != null && b.days <= 7 ? 'soon' : ''}">${b.days == null ? '长期有效' : b.days < 0 ? '已过期' : b.days + ' 天后到期'}</span>` : '';
+      $('bill').innerHTML = b ? `<span>${esc(b.text)}</span><i>·</i><span class="${b.days != null && b.days <= 7 ? 'soon' : ''}">${b.days == null ? '长期有效' : b.days < 0 ? '已过期' : b.days + ' 天后到期'}</span>` : '';
     }
 
     /* —— 卷角 —— */
@@ -256,7 +256,9 @@ const Ticket = (() => {
     el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse') return; hover = true; if (!open && !drag) animate(restP(TEASE), 260); });
     el.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'mouse') return; hover = false; if (!open && !drag) animate(restP(REST), 300); });
     el.querySelector('.uv-back').addEventListener('click', () => setOpen(false));
-    tk.addEventListener('click', (e) => { if (!e.target.closest('.tk-curl') && opt.onClick) opt.onClick(node.id); });
+    // 第一层：点机票等于揭开；第二层：在概况里点「详细信息」（或概况空白处）才进详情页
+    tk.addEventListener('click', (e) => { if (!e.target.closest('.tk-curl') && !open && !drag) setOpen(true); });
+    el.querySelector('.uv').addEventListener('click', (e) => { if (open && !e.target.closest('.uv-back') && opt.onClick) opt.onClick(node.id); });
 
     // 卡片尺寸变化（窗口缩放、数据换行）时重新贴好卷角
     const ro = new ResizeObserver(() => { if (!open && !drag) apply(restP(hover ? TEASE : REST)); });
